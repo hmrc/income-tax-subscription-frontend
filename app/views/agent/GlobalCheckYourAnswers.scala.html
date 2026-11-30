@@ -159,21 +159,7 @@
                             )
                         ))
                     )
-                ) ++ business.displayName.map { displayName =>
-                    SummaryListRow(
-                        key = Key(content = Text(messages("agent.global-check-your-answers.sole-trader.summary.display-name.key"))),
-                        value = Value(content = Text(displayName)),
-                        actions = Some(Actions(
-                            items = Seq(
-                                ActionItem(
-                                    href = controllers.agent.tasklist.addbusiness.routes.AddDisplayNamesController.show.url,
-                                    content = Text(messages("base.change")),
-                                    visuallyHiddenText = Some(messages("agent.global-check-your-answers.sole-trader.summary.display-name.change", business.trade, business.name))
-                                )
-                            )
-                        ))
-                    )
-                }.toSeq
+                )
             ))
         }
     }

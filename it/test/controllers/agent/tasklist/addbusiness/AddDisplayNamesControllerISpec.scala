@@ -41,7 +41,7 @@ class AddDisplayNamesControllerISpec extends ComponentSpecBase {
   private val path = "/business/sole-trader-display-names"
 
   private def businessesWithDisplayNames(displayNames: Seq[String]): SoleTraderBusinesses =
-    SoleTraderBusinesses(businesses.map(_.toSoleTraderBusiness)).addDisplayNames(displayNames)
+    SoleTraderBusinesses(businesses.map(_.toSoleTraderBusiness)).updateBusinessNames(displayNames)
 
   private def stubJourney(): Unit = {
     AuthStub.stubAuthSuccess()

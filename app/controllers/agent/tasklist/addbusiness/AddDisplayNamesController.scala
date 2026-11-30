@@ -40,30 +40,30 @@ class AddDisplayNamesController @Inject()(view: AddDisplayNames,
 
   def show: Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference) map { soleTraderBusinesses =>
-      val businessesWithDuplicateNames = soleTraderBusinesses.getBusinessesWithDuplicateNames
       Ok(view(
         displayNameForm = DisplayNameForm.displayNameForm,
         postAction = controllers.agent.tasklist.addbusiness.routes.AddDisplayNamesController.submit,
-        businesses = businessesWithDuplicateNames
+        businesses = soleTraderBusinesses.businesses,
+        duplicateBusinessName = soleTraderBusinesses.getDuplicateBusinessName
       ))
     }
   }
 
   def submit: Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference).flatMap { soleTraderBusinesses =>
-      val businessesWithDuplicateNames = soleTraderBusinesses.getBusinessesWithDuplicateNames
-
       DisplayNameForm.validateDisplayNames(
         DisplayNameForm.displayNameForm.bindFromRequest(),
-        businessesWithDuplicateNames.size
+        soleTraderBusinesses.businesses.size,
+        isAgent = true
       ).fold(
         formWithErrors =>
           Future.successful(BadRequest(view(
             formWithErrors,
             controllers.agent.tasklist.addbusiness.routes.AddDisplayNamesController.submit,
-            businessesWithDuplicateNames))),
+            soleTraderBusinesses.businesses,
+            soleTraderBusinesses.getDuplicateBusinessName))),
         displayNames => {
-          val businessesWithDisplayNames = soleTraderBusinesses.addDisplayNames(displayNames)
+          val businessesWithDisplayNames = soleTraderBusinesses.updateBusinessNames(displayNames)
           subscriptionDetailsService.saveBusinesses(request.reference, businessesWithDisplayNames.businesses) map {
             case Right(_) => Redirect(controllers.agent.routes.GlobalCheckYourAnswersController.show)
             case Left(_) => throw new InternalServerException("[AddDisplayNamesController][submit] - failed to save business display names")

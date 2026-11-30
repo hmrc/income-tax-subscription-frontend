@@ -74,7 +74,7 @@ class RemoveSelfEmploymentBusinessController @Inject()(removeBusinessView: Remov
                               (f: (Option[BusinessNameModel], Option[BusinessTradeNameModel]) => Future[Result])
                               (implicit hc: HeaderCarrier): Future[Result] = {
     fetchBusinessData(reference, businessId).flatMap {
-      case Some(SelfEmploymentData(_, _, _, maybeBusinessNameModel, _, maybeBusinessTradeNameModel, _, _)) =>
+      case Some(SelfEmploymentData(_, _, _, maybeBusinessNameModel, maybeBusinessTradeNameModel, _, _)) =>
         f(maybeBusinessNameModel, maybeBusinessTradeNameModel)
       case _ => Future.successful(Redirect(controllers.agent.tasklist.addbusiness.routes.BusinessAlreadyRemovedController.show().url))
     }

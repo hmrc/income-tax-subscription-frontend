@@ -28,7 +28,7 @@ object DisplayNameForm {
   val displayName: String = "business-display-name"
   val pageIdentifier: String = "display-name"
 
-  private val displayNameAndTradeAllowedCharacters = """^[A-Za-z0-9 ,.&'\\/-]*$"""
+  private val displayNameAndTradeAllowedCharacters = """^[A-Za-z0-9 ,.&’\\/-]*$"""
   private val displayNameMaxLength: Int = 35
   private val displayNameMinLength: Int = 2
 
@@ -57,7 +57,7 @@ object DisplayNameForm {
       case (maybeName, index) => s"$displayName[$index]" -> maybeName.getOrElse("")
     }.toMap
 
-  def validateDisplayNames(form: Form[Seq[String]], expectedCount: Int): Form[Seq[String]] =
+  def validateDisplayNames(form: Form[Seq[String]], expectedCount: Int, isAgent: Boolean = false): Form[Seq[String]] =
     form.value match {
       case Some(displayNames) if displayNames.size != expectedCount =>
         form.withError(displayName, "error.display-name.count")
@@ -71,7 +71,16 @@ object DisplayNameForm {
             "error.display-name.duplicate"
           )
         }
-      case None => form
+      case None =>
+        val emptyErrorKey =
+          if (isAgent) "error.display-name.business-display-name.empty.agent"
+          else "error.display-name.business-display-name.empty.individual"
+        form.copy(errors = form.errors.map {
+          case error if error.message == s"error.$pageIdentifier.$displayName.empty" =>
+            val index = error.key.stripPrefix(s"$displayName[").stripSuffix("]").toInt
+            play.api.data.FormError(error.key, emptyErrorKey, Seq(index + 1))
+          case error => error
+        })
     }
 
 }

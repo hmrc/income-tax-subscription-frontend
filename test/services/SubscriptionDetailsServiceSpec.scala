@@ -183,7 +183,7 @@ class SubscriptionDetailsServiceSpec extends PlaySpec
   "fetchAllSoleTraderBusinesses" should {
     "return the stored businesses" in {
       val businesses = SoleTraderBusinesses(Seq(
-        SoleTraderBusiness(id = "business-1", name = Some("Business one"), displayName = Some("Display one"))
+        SoleTraderBusiness(id = "business-1", name = Some("Business one"))
       ))
       mockGetSubscriptionDetails(SubscriptionDataKeys.SoleTraderBusinessesKey)(Some(businesses))
 
@@ -200,7 +200,7 @@ class SubscriptionDetailsServiceSpec extends PlaySpec
   "saveBusinesses" should {
     "save sole trader businesses and clear income source confirmation" in {
       val businesses = Seq(
-        SoleTraderBusiness(id = "business-1", name = Some("Business one"), displayName = Some("Display one"))
+        SoleTraderBusiness(id = "business-1", name = Some("Business one"))
       )
       val storedBusinesses = SoleTraderBusinesses(businesses)
       mockSaveSubscriptionDetails(SubscriptionDataKeys.SoleTraderBusinessesKey, storedBusinesses)(
@@ -219,11 +219,10 @@ class SubscriptionDetailsServiceSpec extends PlaySpec
     "convert and save self-employment data" in {
       val selfEmploymentData = Seq(SelfEmploymentData(
         id = "business-1",
-        businessName = Some(BusinessNameModel("Business one")),
-        businessDisplayName = Some("Display one")
+        businessName = Some(BusinessNameModel("Business one"))
       ))
       val storedBusinesses = SoleTraderBusinesses(Seq(
-        SoleTraderBusiness(id = "business-1", name = Some("Business one"), displayName = Some("Display one"))
+        SoleTraderBusiness(id = "business-1", name = Some("Business one"))
       ))
       mockSaveSubscriptionDetails(SubscriptionDataKeys.SoleTraderBusinessesKey, storedBusinesses)(
         Right(PostSubscriptionDetailsSuccessResponse)

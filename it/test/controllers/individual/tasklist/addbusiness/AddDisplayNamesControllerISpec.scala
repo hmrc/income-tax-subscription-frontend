@@ -36,7 +36,7 @@ class AddDisplayNamesControllerISpec extends ComponentSpecBase {
   private val path = "/business/sole-trader-display-names"
 
   private def businessesWithDisplayNames(displayNames: Seq[String]): SoleTraderBusinesses =
-    SoleTraderBusinesses(businesses.map(_.toSoleTraderBusiness)).addDisplayNames(displayNames)
+    SoleTraderBusinesses(businesses.map(_.toSoleTraderBusiness)).updateBusinessNames(displayNames)
 
   s"GET ${routes.AddDisplayNamesController.show().url}" should {
     "show the display names page for businesses with duplicate names" in {

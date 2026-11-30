@@ -53,7 +53,6 @@ class MigrateEncryptedDataServiceSpec extends PlaySpec with GuiceOneAppPerSuite 
     startDateBeforeLimit = Some(false),
     startDate = Some(DateModel("1", "1", "2020")),
     name = Some("Business one"),
-    displayName = Some("Display one"),
     trade = Some("Business trade"),
     address = Some(Address(Seq("Address line one", "Address line two"), Some("ZZ1 1ZZ"),
       Some(Country("GB", "United Kingdom")), Some("123456789")))

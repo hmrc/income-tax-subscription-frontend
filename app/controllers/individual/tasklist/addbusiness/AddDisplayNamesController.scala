@@ -38,31 +38,30 @@ class AddDisplayNamesController @Inject()(view: AddDisplayNames,
 
   def show(editMode: Boolean): Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference) map { soleTraderBusinesses =>
-      val businessesWithDuplicateNames = soleTraderBusinesses.getBusinessesWithDuplicateNames
       Ok(view(
         displayNameForm = DisplayNameForm.displayNameForm,
         postAction = controllers.individual.tasklist.addbusiness.routes.AddDisplayNamesController.submit(editMode),
-        businesses = businessesWithDuplicateNames
+        businesses = soleTraderBusinesses.businesses,
+        duplicateBusinessName = soleTraderBusinesses.getDuplicateBusinessName
       ))
     }
   }
 
   def submit(editMode: Boolean): Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference).flatMap { soleTraderBusinesses =>
-      val businessesWithDuplicateNames = soleTraderBusinesses.getBusinessesWithDuplicateNames
-
       DisplayNameForm.validateDisplayNames(
         DisplayNameForm.displayNameForm.bindFromRequest(),
-        businessesWithDuplicateNames.size
+        soleTraderBusinesses.businesses.size
       ).fold(
         formWithErrors =>
           Future.successful(BadRequest(view(
             displayNameForm = formWithErrors,
             postAction = controllers.individual.tasklist.addbusiness.routes.AddDisplayNamesController.submit(editMode),
-            businesses = businessesWithDuplicateNames
+            businesses = soleTraderBusinesses.businesses,
+            duplicateBusinessName = soleTraderBusinesses.getDuplicateBusinessName
           ))),
         displayNames => {
-          val businessesWithDisplayNames = soleTraderBusinesses.addDisplayNames(displayNames)
+          val businessesWithDisplayNames = soleTraderBusinesses.updateBusinessNames(displayNames)
           subscriptionDetailsService.saveBusinesses(request.reference, businessesWithDisplayNames.businesses) map {
             case Right(_) if editMode => Redirect(controllers.individual.routes.GlobalCheckYourAnswersController.show)
             case Right(_) => Redirect(controllers.individual.sps.routes.SPSHandoffController.redirectToSPS)
