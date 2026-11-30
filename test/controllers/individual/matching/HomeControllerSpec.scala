@@ -24,10 +24,11 @@ import controllers.individual.resolvers.{AlreadyEnrolledResolver, MockAlreadySig
 import models.EligibilityStatus
 import models.requests.individual.{IdentifierRequest, PreSignUpRequest}
 import org.mockito.ArgumentMatchers
-import org.mockito.Mockito.verify
+import org.mockito.Mockito.{verify, when}
 import play.api.mvc.{Action, AnyContent, Result}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import services.MigrateEncryptedDataService.MigrationNotRequired
 import services.SessionDataService
 import services.PrePopDataService.PrePopResult.{PrePopFailure, PrePopSuccess}
 import services.mocks.*
@@ -45,7 +46,8 @@ class HomeControllerSpec extends ControllerBaseSpec
   with MockCitizenDetailsService
   with MockGetEligibilityStatusService
   with MockAlreadySignedUpResolver
-  with MockSubscriptionService {
+  with MockSubscriptionService
+  with MockMigrateEncryptedDataService {
 
   class MockRefiner extends PreSignUpJourneyRefiner(app.injector.instanceOf[AlreadyEnrolledResolver], app.injector.instanceOf[SessionDataService]) {
     override protected def refine[A](request: IdentifierRequest[A]): Future[Either[Result, PreSignUpRequest[A]]] = {
@@ -64,7 +66,8 @@ class HomeControllerSpec extends ControllerBaseSpec
     mockGetEligibilityStatusService,
     mockReferenceRetrieval,
     mockResolver,
-    mockPrePopDataService
+    mockPrePopDataService,
+    mockMigrateEncryptedDataService
   )(mockMessagesControllerComponents, executionContext)
 
   override val controllerName: String = "HomeController"
@@ -85,15 +88,21 @@ class HomeControllerSpec extends ControllerBaseSpec
   }
 
   "Eligible users without a subscription" should {
-    "be redirected to sign up after pre-populating their income sources" in {
+    "be redirected to sign up after migrating encrypted data and pre-populating their income sources" in {
       setupMockGetSubscriptionNotFound(nino)
       mockGetEligibilityStatus(EligibilityStatus(eligibleCurrentYear = true, eligibleNextYear = true, exemptionReason = None))
+      mockMigrateEncryptedData(MigrationNotRequired)
       mockPrePopIncomeSources(PrePopSuccess)
 
       val result = testHomeController().index()(FakeRequest())
 
       status(result) mustBe SEE_OTHER
       redirectLocation(result) mustBe Some(routes.CheckIRSAEnrolmentController.show.url)
+
+      verify(mockMigrateEncryptedDataService).migrateEncryptedData(
+        ArgumentMatchers.eq(testReference)
+      )(ArgumentMatchers.any())
+
       verify(mockPrePopDataService).prePopIncomeSources(
         ArgumentMatchers.eq(testReference),
         ArgumentMatchers.eq(nino)
