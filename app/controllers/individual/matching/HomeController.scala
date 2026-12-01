@@ -47,7 +47,8 @@ class HomeController @Inject()(identity: IdentifierAction,
                                eligibilityStatusService: GetEligibilityStatusService,
                                referenceRetrieval: ReferenceRetrieval,
                                resolver: AlreadySignedUpResolver,
-                               prePopDataService: PrePopDataService)
+                               prePopDataService: PrePopDataService,
+                               migrateEncryptedDataService: MigrateEncryptedDataService)
                               (implicit mcc: MessagesControllerComponents, ec: ExecutionContext) extends SignUpBaseController {
 
   def index: Action[AnyContent] = (identity andThen journeyRefiner) async { implicit request =>
@@ -96,6 +97,7 @@ class HomeController @Inject()(identity: IdentifierAction,
     ) flatMap { _ =>
       for {
         reference <- referenceRetrieval.getIndividualReference(sessionData)
+        _ <- migrateEncryptedDataService.migrateEncryptedData(reference)
         prePopResult <- prePopDataService.prePopIncomeSources(reference, request.nino)
       } yield {
         prePopResult match {

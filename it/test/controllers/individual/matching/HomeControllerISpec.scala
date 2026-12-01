@@ -18,14 +18,15 @@ package controllers.individual.matching
 
 import common.Constants.ITSASessionKeys
 import common.Constants.ITSASessionKeys.JourneyStateKey
+import com.github.tomakehurst.wiremock.client.WireMock
 import config.featureswitch.FeatureSwitch.ThrottlingFeature
 import connectors.stubs.{IncomeTaxSubscriptionConnectorStub, SessionDataConnectorStub}
 import helpers.IntegrationTestConstants.*
-import helpers.IntegrationTestModels.testMTDITEnrolmentKey
+import helpers.IntegrationTestModels.{testBusiness, testMTDITEnrolmentKey}
 import helpers.servicemocks.*
 import helpers.servicemocks.GetITSAStatusStub.stubGetITSAStatus
-import helpers.{ComponentSpecBase, SessionCookieCrumbler}
-import models.common.business.{Address, Country, SelfEmploymentData}
+import helpers.{ComponentSpecBase, SessionCookieCrumbler, WiremockHelper}
+import models.common.business.*
 import models.common.{OverseasPropertyModel, PropertyModel, SoleTraderBusinesses}
 import models.individual.JourneyStep.PreSignUp
 import models.prepop.{PrePopData, PrePopSelfEmployment}
@@ -33,9 +34,14 @@ import models.status.GetITSAStatus.NoStatus
 import models.status.{GetITSAStatusModel, GetITSAStatusRequest}
 import models.{DateModel, EligibilityStatus}
 import play.api.http.Status.*
-import play.api.libs.json.{JsBoolean, JsString, Json}
+import play.api.libs.json.{Format, JsBoolean, JsString, Json}
 import services.StartOfJourneyThrottleId
+import uk.gov.hmrc.crypto.ApplicationCrypto
+import uk.gov.hmrc.crypto.Sensitive.SensitiveString
+import uk.gov.hmrc.crypto.SymmetricCryptoFactory.aesGcmCryptoFromConfig
+import uk.gov.hmrc.crypto.json.JsonEncryption
 import utilities.AccountingPeriodUtil
+import utilities.SubscriptionDataKeys
 import utilities.SubscriptionDataKeys.PrePopFlag
 
 class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
@@ -53,6 +59,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
           JourneyStateKey -> JsString(PreSignUp.key)
         ))
 
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -61,6 +68,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         )
       }
     }
+
     "redirect to home and add the pre sign up journey step into session" when {
       "the user has no journey state" in {
         AuthStub.stubAuthSuccess()
@@ -79,6 +87,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         )
       }
     }
+
     "redirect to the no self assessment page" when {
       "a utr was not found on the users cred, in session or from citizen details" in {
         AuthStub.stubAuthNoUtr()
@@ -88,6 +97,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         CitizenDetailsStub.stubCIDUserWithNoUtr(testNino)
         SessionDataConnectorStub.stubSaveSessionData(ITSASessionKeys.GET_ITSA_STATUS, testNino)(OK)
 
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -96,6 +106,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         )
       }
     }
+
     "redirect to the start of journey throttle page" when {
       "the throttle is enabled and the user hit the limit" in {
         enable(ThrottlingFeature)
@@ -107,6 +118,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         ))
         ThrottlingStub.stubThrottle(StartOfJourneyThrottleId)(throttled = true)
 
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -117,6 +129,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         ThrottlingStub.verifyThrottle(StartOfJourneyThrottleId)()
       }
     }
+
     "redirect to the start of the claim enrolment journey" when {
       "the user is already signed up for MTD ITSA and has no enrolment" in {
         AuthStub.stubAuthSuccess()
@@ -134,6 +147,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
           Json.toJson(GetITSAStatusRequest(testNino))
         )(OK, Json.toJson(noStatus))
 
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -142,6 +156,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         )
       }
     }
+
     "redirect to the ineligible to sign up page" when {
       "the user is ineligible to sign up for the current and next tax years" in {
         AuthStub.stubAuthSuccess()
@@ -154,9 +169,13 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
           ITSASessionKeys.ELIGIBILITY_STATUS -> Json.toJson(ineligibleStatus),
           ITSASessionKeys.JourneyStateKey -> JsString(PreSignUp.key)
         ))
-        EligibilityStub.stubEligibilityResponseBoth(testNino, testUtr)(currentYearResponse = false, nextYearResponse = false, exemptionReason = None)
+        EligibilityStub.stubEligibilityResponseBoth(testNino, testUtr)(
+          currentYearResponse = false,
+          nextYearResponse = false,
+          exemptionReason = None
+        )
         SessionDataConnectorStub.stubSaveSessionData(ITSASessionKeys.ELIGIBILITY_STATUS, ineligibleStatus)(OK)
-
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -165,6 +184,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         )
       }
     }
+
     "redirect to the check irsa enrolment route" when {
       "the user is eligible to sign up for both tax years" in {
         AuthStub.stubAuthSuccess()
@@ -187,6 +207,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         IncomeTaxSubscriptionConnectorStub.stubSaveOverseasProperty(OverseasPropertyModel())
         IncomeTaxSubscriptionConnectorStub.stubDeleteIncomeSourceConfirmation(OK)
 
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -198,6 +219,91 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         )
       }
     }
+
+    "the user has legacy-encrypted businesses and no new encryption flag" should {
+      "migrate the businesses, save them with the new encryption, then save the flag before continuing" in {
+        AuthStub.stubAuthSuccess()
+
+        stubEligibleIndividualJourney()
+
+        IncomeTaxSubscriptionConnectorStub.stubGetAllSubscriptionDetails(
+          OK,
+          Json.obj(
+            SubscriptionDataKeys.SoleTraderBusinessesKey -> legacyEncryptedBusinesses
+          )
+        )
+        IncomeTaxSubscriptionConnectorStub.stubSaveSoleTraderBusinesses()
+        IncomeTaxSubscriptionConnectorStub.stubDeleteIncomeSourceConfirmation(OK)
+        IncomeTaxSubscriptionConnectorStub.stubSaveSubscriptionDetails[Boolean]("newEncryption", true)
+
+        val res = IncomeTaxSubscriptionFrontend.indexPage()
+
+        res must have(
+          httpStatus(SEE_OTHER),
+          redirectURI(routes.CheckIRSAEnrolmentController.show.url)
+        )
+
+        verifyBusinessesSavedWithAesGcm(legacyBusinesses)
+      }
+    }
+
+    "the user already has the new encryption flag" should {
+      "not rewrite the businesses or save the flag again" in {
+        AuthStub.stubAuthSuccess()
+
+        stubEligibleIndividualJourney()
+
+        IncomeTaxSubscriptionConnectorStub.stubGetAllSubscriptionDetails(
+          OK,
+          Json.obj(
+            SubscriptionDataKeys.SoleTraderBusinessesKey -> gcmEncryptedBusinesses,
+            "newEncryption" -> JsBoolean(true)
+          )
+        )
+
+        val res = IncomeTaxSubscriptionFrontend.indexPage()
+
+        res must have(
+          httpStatus(SEE_OTHER),
+          redirectURI(routes.CheckIRSAEnrolmentController.show.url)
+        )
+
+        WiremockHelper.verifyPost(
+          IncomeTaxSubscriptionConnectorStub.subscriptionUri(SubscriptionDataKeys.SoleTraderBusinessesKey),
+          count = Some(0)
+        )
+
+        WiremockHelper.verifyPost(
+          IncomeTaxSubscriptionConnectorStub.subscriptionUri("newEncryption"),
+          count = Some(0)
+        )
+      }
+    }
+
+    "the user has no subscription data" should {
+      "save the new encryption flag without writing an empty businesses record" in {
+        AuthStub.stubAuthSuccess()
+
+        stubEligibleIndividualJourney()
+
+        IncomeTaxSubscriptionConnectorStub.stubGetAllSubscriptionDetails(NO_CONTENT)
+        IncomeTaxSubscriptionConnectorStub.stubDeleteIncomeSourceConfirmation(OK)
+        IncomeTaxSubscriptionConnectorStub.stubSaveSubscriptionDetails[Boolean]("newEncryption", true)
+
+        val res = IncomeTaxSubscriptionFrontend.indexPage()
+
+        res must have(
+          httpStatus(SEE_OTHER),
+          redirectURI(routes.CheckIRSAEnrolmentController.show.url)
+        )
+
+        WiremockHelper.verifyPost(
+          IncomeTaxSubscriptionConnectorStub.subscriptionUri(SubscriptionDataKeys.SoleTraderBusinessesKey),
+          count = Some(0)
+        )
+      }
+    }
+
     "redirect to the check irsa enrolment route" when {
       "the user is eligible to sign up for next tax year only" in {
         AuthStub.stubAuthSuccess()
@@ -212,7 +318,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         ))
 
         IncomeTaxSubscriptionConnectorStub.stubGetSubscriptionDetails(PrePopFlag, OK, JsBoolean(true))
-
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -221,6 +327,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         )
       }
     }
+
     "return an internal server error" when {
       "there was a problem when checking if the user is already signed up" in {
         AuthStub.stubAuthSuccess()
@@ -230,13 +337,14 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         ))
 
         SubscriptionStub.stubGetSubscriptionFail()
-
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
           httpStatus(INTERNAL_SERVER_ERROR)
         )
       }
+
       "there was a problem when pre-populating the users income sources" in {
         AuthStub.stubAuthSuccess()
 
@@ -256,6 +364,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         IncomeTaxSubscriptionConnectorStub.stubGetSubscriptionDetails(PrePopFlag, NO_CONTENT)
         PrePopStub.stubGetPrePop(testNino)(INTERNAL_SERVER_ERROR, Json.obj())
 
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -263,6 +372,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         )
       }
     }
+
     "add the users utr and name to session" when {
       "fetched from citizen details during the utr lookup" in {
         AuthStub.stubAuthNoUtr()
@@ -283,6 +393,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
 
         IncomeTaxSubscriptionConnectorStub.stubGetSubscriptionDetails(PrePopFlag, OK, JsBoolean(true))
 
+        stubMigrationAlreadyComplete()
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -297,9 +408,82 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
     }
   }
 
-  lazy val ineligibleStatus: EligibilityStatus = EligibilityStatus(eligibleCurrentYear = false, eligibleNextYear = false, exemptionReason = None)
-  lazy val eligibleNextYearOnly: EligibilityStatus = EligibilityStatus(eligibleCurrentYear = false, eligibleNextYear = true, exemptionReason = None)
-  lazy val eligibleBothYears: EligibilityStatus = EligibilityStatus(eligibleCurrentYear = true, eligibleNextYear = true, exemptionReason = None)
+  private def stubEligibleIndividualJourney(): Unit = {
+    SessionDataConnectorStub.stubSaveSessionData(ITSASessionKeys.UTR, testUtr)(OK)
+
+    SubscriptionStub.stubGetNoSubscription()
+
+    SessionDataConnectorStub.stubGetAllSessionData(Map(
+      ITSASessionKeys.ELIGIBILITY_STATUS -> Json.toJson(eligibleBothYears),
+      JourneyStateKey -> JsString(PreSignUp.key)
+    ))
+
+    IncomeTaxSubscriptionConnectorStub.stubGetSubscriptionDetails(
+      PrePopFlag,
+      OK,
+      JsBoolean(true)
+    )
+  }
+
+  private def stubMigrationAlreadyComplete(): Unit = {
+    IncomeTaxSubscriptionConnectorStub.stubGetAllSubscriptionDetails(
+      OK,
+      Json.obj("newEncryption" -> JsBoolean(true))
+    )
+  }
+
+  private lazy val legacySensitiveFormat: Format[SensitiveString] = {
+    JsonEncryption.sensitiveEncrypterDecrypter(SensitiveString.apply)(
+      implicitly[Format[String]],
+      app.injector.instanceOf[ApplicationCrypto].JsonCrypto
+    )
+  }
+
+  private val legacyBusinessesModel = SoleTraderBusinesses(Seq(
+    testBusiness("legacy-business").copy(
+      businessName = Some(BusinessNameModel("Legacy business")),
+      businessDisplayName = Some("Legacy display name")
+    ).toSoleTraderBusiness
+  ))
+
+  private def legacyEncryptedBusinesses =
+    Json.toJson(legacyBusinessesModel)(
+      SoleTraderBusinesses.encryptedFormat(legacySensitiveFormat)
+    )
+
+  private def gcmEncryptedBusinesses =
+    Json.toJson(legacyBusinessesModel)(
+      SoleTraderBusinesses.encryptedFormat(sensitiveFormat)
+    )
+
+  private val legacyBusinesses = legacyBusinessesModel
+
+  private def verifyBusinessesSavedWithAesGcm(expected: SoleTraderBusinesses): Unit = {
+    val requests = WireMock.findAll(WireMock.postRequestedFor(
+      WireMock.urlEqualTo(
+        IncomeTaxSubscriptionConnectorStub.subscriptionUri(SubscriptionDataKeys.SoleTraderBusinessesKey)
+      )
+    ))
+
+    requests.size() mustBe 1
+
+    val gcmSensitiveFormat = JsonEncryption.sensitiveEncrypterDecrypter(SensitiveString.apply)(
+      implicitly[Format[String]],
+      aesGcmCryptoFromConfig("json.encryption.gcm", app.configuration.underlying)
+    )
+
+    Json.parse(requests.get(0).getBodyAsString)
+      .as[SoleTraderBusinesses](SoleTraderBusinesses.encryptedFormat(gcmSensitiveFormat)) mustBe expected
+  }
+
+  lazy val ineligibleStatus: EligibilityStatus =
+    EligibilityStatus(eligibleCurrentYear = false, eligibleNextYear = false, exemptionReason = None)
+
+  lazy val eligibleNextYearOnly: EligibilityStatus =
+    EligibilityStatus(eligibleCurrentYear = false, eligibleNextYear = true, exemptionReason = None)
+
+  lazy val eligibleBothYears: EligibilityStatus =
+    EligibilityStatus(eligibleCurrentYear = true, eligibleNextYear = true, exemptionReason = None)
 
   lazy val fullPrePopData: PrePopData = PrePopData(
     selfEmployment = Some(Seq(prePopSelfEmployment))
