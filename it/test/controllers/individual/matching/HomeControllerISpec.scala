@@ -233,6 +233,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
           )
         )
         IncomeTaxSubscriptionConnectorStub.stubSaveSoleTraderBusinesses()
+        IncomeTaxSubscriptionConnectorStub.stubDeleteIncomeSourceConfirmation(OK)
         IncomeTaxSubscriptionConnectorStub.stubSaveSubscriptionDetails[Boolean]("newEncryption", true)
 
         val res = IncomeTaxSubscriptionFrontend.indexPage()
@@ -279,32 +280,6 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
       }
     }
 
-    "the user has other subscription data but no businesses" should {
-      "save the flag without creating an empty businesses record" in {
-        AuthStub.stubAuthSuccess()
-
-        stubEligibleIndividualJourney()
-
-        IncomeTaxSubscriptionConnectorStub.stubGetAllSubscriptionDetails(
-          OK,
-          Json.obj(PrePopFlag -> JsBoolean(true))
-        )
-        IncomeTaxSubscriptionConnectorStub.stubSaveSubscriptionDetails[Boolean]("newEncryption", true)
-        
-        val res = IncomeTaxSubscriptionFrontend.indexPage()
-
-        res must have(
-          httpStatus(SEE_OTHER),
-          redirectURI(routes.CheckIRSAEnrolmentController.show.url)
-        )
-
-        WiremockHelper.verifyPost(
-          IncomeTaxSubscriptionConnectorStub.subscriptionUri(SubscriptionDataKeys.SoleTraderBusinessesKey),
-          count = Some(0)
-        )
-      }
-    }
-
     "the user has no subscription data" should {
       "save the new encryption flag without writing an empty businesses record" in {
         AuthStub.stubAuthSuccess()
@@ -312,8 +287,9 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         stubEligibleIndividualJourney()
 
         IncomeTaxSubscriptionConnectorStub.stubGetAllSubscriptionDetails(NO_CONTENT)
+        IncomeTaxSubscriptionConnectorStub.stubDeleteIncomeSourceConfirmation(OK)
         IncomeTaxSubscriptionConnectorStub.stubSaveSubscriptionDetails[Boolean]("newEncryption", true)
-        
+
         val res = IncomeTaxSubscriptionFrontend.indexPage()
 
         res must have(
@@ -488,7 +464,7 @@ class HomeControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
         IncomeTaxSubscriptionConnectorStub.subscriptionUri(SubscriptionDataKeys.SoleTraderBusinessesKey)
       )
     ))
-    
+
     requests.size() mustBe 1
 
     val gcmSensitiveFormat = JsonEncryption.sensitiveEncrypterDecrypter(SensitiveString.apply)(

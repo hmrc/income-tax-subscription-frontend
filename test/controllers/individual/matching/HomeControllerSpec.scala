@@ -33,6 +33,9 @@ import services.SessionDataService
 import services.PrePopDataService.PrePopResult.{PrePopFailure, PrePopSuccess}
 import services.mocks.*
 import uk.gov.hmrc.http.InternalServerException
+import scala.concurrent.Future
+import services.MigrateEncryptedDataService
+import services.MigrateEncryptedDataService.MigrationNotRequired
 
 import scala.concurrent.Future
 
@@ -112,6 +115,7 @@ class HomeControllerSpec extends ControllerBaseSpec
     "return an internal server exception when pre-population fails" in {
       setupMockGetSubscriptionNotFound(nino)
       mockGetEligibilityStatus(EligibilityStatus(eligibleCurrentYear = true, eligibleNextYear = true, exemptionReason = None))
+      mockMigrateEncryptedData(MigrationNotRequired)
       mockPrePopIncomeSources(PrePopFailure("failure"))
 
       val result = testHomeController().index()(FakeRequest())
