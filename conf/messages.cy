@@ -357,7 +357,7 @@ irsa-cred.one-login.paragraph2                                  = Y manylion GOV
 irsa-cred.paragraph3                                            = Awgrymwn eich bod yn defnyddio’r un manylion mewngofnodi rydych yn eu defnyddio i fewngofnodi i Hunanasesiad er mwyn cofrestru ar gyfer Troi Treth yn Ddigidol ar gyfer Treth.
 irsa-cred.heading2                                              = A ydych eisiau defnyddio’r un manylion mewngofnodi er mwyn cael mynediad at y cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm a Hunanasesiad?
 irsa-cred.government-gateway.hint-text                          = Bydd angen i chi fewngofnodi eto gan ddefnyddio Dynodydd Defnyddiwr (ID) ar gyfer Porth y Llywodraeth: {0}
-irsa-cred.one-login.hint-text                                   = YBydd angen i chi fewngofnodi eto gan ddefnyddio GOV.UK One Login: {0}
+irsa-cred.one-login.hint-text                                   = Bydd angen i chi fewngofnodi eto gan ddefnyddio GOV.UK One Login: {0}
 irsa-cred.error                                                 = Dewiswch ddefnyddio’r un Dynodydd Defnyddiwr a chyfrinair neu eu cadw ar wahân
 
 ## Handoff Check Income Sources
