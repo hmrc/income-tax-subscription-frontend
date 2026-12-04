@@ -24,11 +24,12 @@ import helpers.servicemocks.AuthStub
 import models.common.SoleTraderBusinesses
 import models.common.business.BusinessNameModel
 import play.api.http.Status.*
+import play.api.libs.ws.WSResponse
 
 class AddDisplayNamesControllerISpec extends ComponentSpecBase {
 
   private val businesses = Seq(
-    testBusiness("business-1"),
+    testBusiness("business-1").copy(businessDisplayName = Some("Previously added name")),
     testBusiness("business-unique").copy(businessName = Some(BusinessNameModel("Unique business"))),
     testBusiness("business-2")
   )
@@ -43,12 +44,15 @@ class AddDisplayNamesControllerISpec extends ComponentSpecBase {
       AuthStub.stubAuthSuccess()
       IncomeTaxSubscriptionConnectorStub.stubSoleTraderBusinessesDetails(OK, businesses)
 
-      val result = IncomeTaxSubscriptionFrontend.get(path)
+      val result: WSResponse = IncomeTaxSubscriptionFrontend.get(path)
+      val responseBody: String = result.body
 
       result must have(
         httpStatus(OK),
         pageTitle(messages("individual.business-display-name.title") + pageTitleSuffix)
       )
+      responseBody must include("business-display-name[2]")
+      responseBody must include("value=\"Previously added name\"")
     }
   }
 
@@ -56,14 +60,15 @@ class AddDisplayNamesControllerISpec extends ComponentSpecBase {
     "save distinct display names and redirect to the SPS handoff" in {
       AuthStub.stubAuthSuccess()
       IncomeTaxSubscriptionConnectorStub.stubSoleTraderBusinessesDetails(OK, businesses)
-      val expectedBusinesses = businessesWithDisplayNames(Seq("First business", "Second business"))
+      val expectedBusinesses = businessesWithDisplayNames(Seq("First business", "Unique business label", "Second business"))
       IncomeTaxSubscriptionConnectorStub.stubSaveSoleTraderBusinesses()
       IncomeTaxSubscriptionConnectorStub.stubDeleteIncomeSourceConfirmation(OK)
 
       val result = IncomeTaxSubscriptionFrontend.post(path)(
         Map(
           "business-display-name[0]" -> Seq("First business"),
-          "business-display-name[1]" -> Seq("Second business")
+          "business-display-name[1]" -> Seq("Unique business label"),
+          "business-display-name[2]" -> Seq("Second business")
         )
       )
 
@@ -77,14 +82,15 @@ class AddDisplayNamesControllerISpec extends ComponentSpecBase {
     "return to check your answers when submitted in edit mode" in {
       AuthStub.stubAuthSuccess()
       IncomeTaxSubscriptionConnectorStub.stubSoleTraderBusinessesDetails(OK, businesses)
-      val expectedBusinesses = businessesWithDisplayNames(Seq("First business", "Second business"))
+      val expectedBusinesses = businessesWithDisplayNames(Seq("First business", "Unique business label", "Second business"))
       IncomeTaxSubscriptionConnectorStub.stubSaveSoleTraderBusinesses()
       IncomeTaxSubscriptionConnectorStub.stubDeleteIncomeSourceConfirmation(OK)
 
       val result = IncomeTaxSubscriptionFrontend.post(s"$path?editMode=true")(
         Map(
           "business-display-name[0]" -> Seq("First business"),
-          "business-display-name[1]" -> Seq("Second business")
+          "business-display-name[1]" -> Seq("Unique business label"),
+          "business-display-name[2]" -> Seq("Second business")
         )
       )
 
@@ -102,13 +108,14 @@ class AddDisplayNamesControllerISpec extends ComponentSpecBase {
       val result = IncomeTaxSubscriptionFrontend.post(path)(
         Map(
           "business-display-name[0]" -> Seq("Same business"),
-          "business-display-name[1]" -> Seq("Same business")
+          "business-display-name[1]" -> Seq("Same business"),
+          "business-display-name[2]" -> Seq("Another same business")
         )
       )
 
       result must have(httpStatus(BAD_REQUEST))
       IncomeTaxSubscriptionConnectorStub.verifySaveSoleTraderBusinesses(
-        businessesWithDisplayNames(Seq("Same business", "Same business")),
+        businessesWithDisplayNames(Seq("Same business", "Same business", "Another same business")),
         count = 0
       )
     }

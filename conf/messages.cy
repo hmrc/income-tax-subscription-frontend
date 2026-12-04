@@ -992,29 +992,33 @@ agent.business.progress-saved.content.sign-up-another-client-link     = cofrestr
 agent.business.progress-saved.content.paragraph2                      = Os byddwch yn allgofnodi, bydd angen i chi fewngofnodi eto gan ddefnyddio’r Dynodydd Defnyddiwr (ID) a’r cyfrinair rydych yn eu defnyddio ar gyfer eich cyfrif gwasanaethau asiant.
 
 #Self Employed Business Display Name page
-individual.business-display-name.title                          = *** MISSING TRANSLATION ***
-agent.business-display-name.title                               = *** MISSING TRANSLATION ***
-individual.business-display-name.heading                        = *** MISSING TRANSLATION ***
-agent.business-display-name.heading                             = *** MISSING TRANSLATION ***
-individual.business-display-name.para-one                       = *** MISSING TRANSLATION ***
-agent.business-display-name.para-one                            = *** MISSING TRANSLATION ***
-individual.business-display-name.para-two                       = *** MISSING TRANSLATION ***
-agent.business-display-name.para-two                            = *** MISSING TRANSLATION ***
-individual.business-display-name.warning                        = *** MISSING TRANSLATION ***
-agent.business-display-name.warning                             = *** MISSING TRANSLATION ***
-business-display-name.sub-heading                               = *** MISSING TRANSLATION ***
-business-display-name.trade                                     = *** MISSING TRANSLATION ***
-business-display-name.business-name                             = *** MISSING TRANSLATION ***
-individual.business-display-name.question                       = *** MISSING TRANSLATION ***
-agent.business-display-name.question                            = *** MISSING TRANSLATION ***
-business-display-name.hint                                      = *** MISSING TRANSLATION ***
+individual.business-display-name.title                          = Adolygu enwau eich busnesau ar gyfer eich ffynonellau incwm
+agent.business-display-name.title                               = Adolygu enwau’r busnesau ar gyfer ffynonellau incwm eich cleient
+individual.business-display-name.heading                        = Adolygu enwau eich busnesau ar gyfer eich ffynonellau incwm
+agent.business-display-name.heading                             = Adolygu enwau’r busnesau ar gyfer ffynonellau incwm eich cleient
+individual.business-display-name.para-one                       = Gan fod gennych fwy nag un busnes o’r enw {0}, mae angen i chi ddiweddaru enwau’ch busnesau er mwyn ei gwneud yn haws gwahaniaethu rhyngddynt.
+agent.business-display-name.para-one                            = Gan fod gan eich cleient fwy nag un busnes o’r enw {0}, mae angen i chi ddiweddaru’r enwau er mwyn gallu gwahaniaethu rhyngddynt yn haws.
+individual.business-display-name.para-two                       = Rydym yn argymell eich bod yn ychwanegu rhywbeth at enw pob un o’ch busnesau. Er enghraifft, gallai rhywun sydd â 2 fusnes o’r enw “John Smith” eu hailenwi’n “John Smith Baking” a “John Smith Catering”.
+agent.business-display-name.para-two                            = Rydym yn argymell eich bod yn ychwanegu rhywbeth at enw pob un o fusnesau’ch cleient. Er enghraifft, gallai rhywun sydd â 2 fusnes o’r enw “John Smith” eu hailenwi’n “John Smith Baking” a “John Smith Catering”.
+individual.business-display-name.para-three                     = Dim ond y ffordd y caiff eich busnes ei adnabod ar draws gwasanaethau CThEF ac yn eich meddalwedd y mae hyn yn effeithio arni.
+agent.business-display-name.para-three                          = Dim ond y ffordd y caiff busnesau’ch cleient eu hadnabod ar draws gwasanaethau CThEF ac yn y feddalwedd y mae hyn yn effeithio arni.
+individual.business-display-name.warning                        = Ni fydd angen i chi newid enw eich busnes yn unman arall (megis wrth ddelio â chwsmeriaid neu fanciau).
+agent.business-display-name.warning                             = Ni fydd angen i’ch cleient newid enw’r busnes yn unman arall (megis wrth ddelio â chwsmeriaid neu fanciau).
+business-display-name.sub-heading                               = Busnes unig fasnachwr {0}
+business-display-name.trade                                     = Math o fusnes
+business-display-name.business-name                             = Enw’r busnes
+individual.business-display-name.question                       = Beth yw’r enw wedi’i ddiweddaru ar gyfer eich busnes unig fasnachwr {0}?
+agent.business-display-name.question                            = Pa enw busnes yr hoffech ei roi i fusnes unig fasnachwr {0}?
+business-display-name.hint                                      = Defnyddiwch briflythrennau neu lythrennau bach, atalnodau llawn, atalnodau, digidau, a’r cymeriadau arbennig &, ’, /, \\, - yn unig.
 
-error.display-name.business-display-name.empty                = *** MISSING TRANSLATION ***
-error.display-name.business-display-name.max-length           = *** MISSING TRANSLATION ***
-error.display-name.business-display-name.min-length           = *** MISSING TRANSLATION ***
-error.display-name.business-display-name.invalid              = *** MISSING TRANSLATION ***
-error.display-name.duplicate                                  = *** MISSING TRANSLATION ***
-error.display-name.count                                      = *** MISSING TRANSLATION ***
+error.display-name.business-display-name.empty                = Ychwanegwch enw wedi’i ddiweddaru ar gyfer y busnes unig fasnachwr hwn
+error.display-name.business-display-name.empty.individual     = Ychwanegu enw wedi’i ddiweddaru ar gyfer eich busnes unig fasnachwr {0}
+error.display-name.business-display-name.empty.agent          = Ychwanegu enw wedi’i ddiweddaru ar gyfer busnes unig fasnachwr eich cleient {0}
+error.display-name.business-display-name.max-length           = Rhaid i’r enw busnes wedi’i ddiweddaru fod yn 35 o nodau neu lai
+error.display-name.business-display-name.min-length           = Rhaid i’r enw busnes wedi’i ddiweddaru gynnwys o leiaf 2 lythyren
+error.display-name.business-display-name.invalid              = Mae’n rhaid i’r enw busnes wedi’i ddiweddaru gynnwys priflythrennau neu lythrennau bach, atalnodau llawn, comas, digidau, &, ’, \\, /, - yn unig.
+error.display-name.duplicate                                  = Ni all enwau’r busnesau sydd wedi’u diweddaru fod yr un fath
+error.display-name.count                                      = Ychwanegwch enw wedi’i ddiweddaru ar gyfer pob busnes a ddangosir
 
 ## Cannot go back to previous client
 agent.cannot-go-back-previous-client.title                      = Mae’n ddrwg gennym – mae problem

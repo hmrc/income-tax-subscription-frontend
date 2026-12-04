@@ -38,28 +38,30 @@ class AddDisplayNamesController @Inject()(view: AddDisplayNames,
 
   def show(editMode: Boolean): Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference) map { soleTraderBusinesses =>
-      val businessesWithDuplicateNames = soleTraderBusinesses.getBusinessesWithDuplicateNames
+      val duplicateBusinessName = soleTraderBusinesses.getBusinessesWithDuplicateNames.headOption.flatMap(_.name)
       Ok(view(
-        displayNameForm = DisplayNameForm.displayNameForm,
+        displayNameForm = DisplayNameForm.displayNameForm.fill(soleTraderBusinesses.businesses.map(_.displayName.getOrElse(""))),
         postAction = controllers.individual.tasklist.addbusiness.routes.AddDisplayNamesController.submit(editMode),
-        businesses = businessesWithDuplicateNames
+        businesses = soleTraderBusinesses.businesses,
+        duplicateBusinessName = duplicateBusinessName
       ))
     }
   }
 
   def submit(editMode: Boolean): Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference).flatMap { soleTraderBusinesses =>
-      val businessesWithDuplicateNames = soleTraderBusinesses.getBusinessesWithDuplicateNames
+      val duplicateBusinessName = soleTraderBusinesses.getBusinessesWithDuplicateNames.headOption.flatMap(_.name)
 
       DisplayNameForm.validateDisplayNames(
         DisplayNameForm.displayNameForm.bindFromRequest(),
-        businessesWithDuplicateNames.size
+        soleTraderBusinesses.businesses.size
       ).fold(
         formWithErrors =>
           Future.successful(BadRequest(view(
             displayNameForm = formWithErrors,
             postAction = controllers.individual.tasklist.addbusiness.routes.AddDisplayNamesController.submit(editMode),
-            businesses = businessesWithDuplicateNames
+            businesses = soleTraderBusinesses.businesses,
+            duplicateBusinessName = duplicateBusinessName
           ))),
         displayNames => {
           val businessesWithDisplayNames = soleTraderBusinesses.addDisplayNames(displayNames)

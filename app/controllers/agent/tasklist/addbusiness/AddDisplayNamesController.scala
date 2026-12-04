@@ -40,28 +40,30 @@ class AddDisplayNamesController @Inject()(view: AddDisplayNames,
 
   def show: Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference) map { soleTraderBusinesses =>
-      val businessesWithDuplicateNames = soleTraderBusinesses.getBusinessesWithDuplicateNames
+      val duplicateBusinessName = soleTraderBusinesses.getBusinessesWithDuplicateNames.headOption.flatMap(_.name)
       Ok(view(
-        displayNameForm = DisplayNameForm.displayNameForm,
+        displayNameForm = DisplayNameForm.displayNameForm.fill(soleTraderBusinesses.businesses.map(_.displayName.getOrElse(""))),
         postAction = controllers.agent.tasklist.addbusiness.routes.AddDisplayNamesController.submit,
-        businesses = businessesWithDuplicateNames
+        businesses = soleTraderBusinesses.businesses,
+        duplicateBusinessName = duplicateBusinessName
       ))
     }
   }
 
   def submit: Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference).flatMap { soleTraderBusinesses =>
-      val businessesWithDuplicateNames = soleTraderBusinesses.getBusinessesWithDuplicateNames
+      val duplicateBusinessName = soleTraderBusinesses.getBusinessesWithDuplicateNames.headOption.flatMap(_.name)
 
       DisplayNameForm.validateDisplayNames(
         DisplayNameForm.displayNameForm.bindFromRequest(),
-        businessesWithDuplicateNames.size
+        soleTraderBusinesses.businesses.size
       ).fold(
         formWithErrors =>
           Future.successful(BadRequest(view(
             formWithErrors,
             controllers.agent.tasklist.addbusiness.routes.AddDisplayNamesController.submit,
-            businessesWithDuplicateNames))),
+            soleTraderBusinesses.businesses,
+            duplicateBusinessName))),
         displayNames => {
           val businessesWithDisplayNames = soleTraderBusinesses.addDisplayNames(displayNames)
           subscriptionDetailsService.saveBusinesses(request.reference, businessesWithDisplayNames.businesses) map {
