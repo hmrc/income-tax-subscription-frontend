@@ -22,42 +22,27 @@ import play.api.data.FormError
 
 class DisplayNameFormSpec extends PlaySpec {
 
-  private val emptyError = "error.display-name.business-display-name.empty.individual"
-  private val agentEmptyError = "error.display-name.business-display-name.empty.agent"
+  private val emptyError = "error.display-name.business-display-name.empty"
   private val maxLengthError = "error.display-name.business-display-name.max-length"
   private val invalidError = "error.display-name.business-display-name.invalid"
   private val minLengthError = "error.display-name.business-display-name.min-length"
 
   "displayNameForm" should {
-    "bind and trim multiple valid business names" in {
+    "bind and trim multiple valid display names" in {
       val boundForm = displayNameForm.bind(Map(
         s"$displayName[0]" -> "  First business  ",
-        s"$displayName[1]" -> "Second business’s"
+        s"$displayName[1]" -> "Second business"
       ))
 
       boundForm.errors mustBe empty
-      boundForm.value mustBe Some(Seq("First business", "Second business’s"))
+      boundForm.value mustBe Some(Seq("First business", "Second business"))
     }
 
-    "return an indexed error when an individual leaves a business name empty" in {
-      val boundForm = validateDisplayNames(
-        displayNameForm.bind(Map(s"$displayName[0]" -> "   ")),
-        expectedCount = 1
-      )
+    "return an error when a display name is empty" in {
+      val boundForm = displayNameForm.bind(Map(s"$displayName[0]" -> "   "))
 
       boundForm.value mustBe None
-      boundForm.errors mustBe Seq(FormError(s"$displayName[0]", emptyError, Seq(1)))
-    }
-
-    "return an indexed error when an agent leaves a business name empty" in {
-      val boundForm = validateDisplayNames(
-        displayNameForm.bind(Map(s"$displayName[1]" -> "   ")),
-        expectedCount = 2,
-        isAgent = true
-      )
-
-      boundForm.value mustBe None
-      boundForm.errors mustBe Seq(FormError(s"$displayName[1]", agentEmptyError, Seq(2)))
+      boundForm.errors mustBe Seq(FormError(s"$displayName[0]", emptyError))
     }
 
     "return an error when a display name exceeds the maximum length" in {
@@ -67,17 +52,11 @@ class DisplayNameFormSpec extends PlaySpec {
       boundForm.errors mustBe Seq(FormError(s"$displayName[0]", maxLengthError))
     }
 
-    "return an error when a business name contains a character outside the allowed set" in {
+    "return an error when a display name contains an invalid character" in {
       val boundForm = displayNameForm.bind(Map(s"$displayName[0]" -> "Business@"))
 
       boundForm.value mustBe None
       boundForm.errors mustBe Seq(FormError(s"$displayName[0]", invalidError))
-    }
-
-    "accept the curly apostrophe and reject an unlisted straight apostrophe" in {
-      displayNameForm.bind(Map(s"$displayName[0]" -> "Smith’s Business")).errors mustBe empty
-      displayNameForm.bind(Map(s"$displayName[0]" -> "Smith's Business")).errors mustBe
-        Seq(FormError(s"$displayName[0]", invalidError))
     }
 
     "return an error when a display name has fewer than two letters" in {
@@ -87,7 +66,7 @@ class DisplayNameFormSpec extends PlaySpec {
       boundForm.errors mustBe Seq(FormError(s"$displayName[0]", minLengthError))
     }
 
-    "return errors for duplicate updated business names" in {
+    "return errors for duplicate display names" in {
       val boundForm = displayNameForm.bind(Map(
         s"$displayName[0]" -> "Same business",
         s"$displayName[1]" -> "Same business"
@@ -99,7 +78,7 @@ class DisplayNameFormSpec extends PlaySpec {
       )
     }
 
-    "return an error when the number of updated names does not match the number of businesses" in {
+    "return an error when the number of display names does not match the businesses" in {
       val boundForm = displayNameForm.bind(Map(s"$displayName[0]" -> "Business"))
 
       validateDisplayNames(boundForm, expectedCount = 2).errors mustBe Seq(
@@ -107,7 +86,7 @@ class DisplayNameFormSpec extends PlaySpec {
       )
     }
 
-    "populate indexed form data from optional updated names" in {
+    "populate indexed form data from optional display names" in {
       populateNameData(Seq(Some("First business"), None, Some("Third business"))) mustBe Map(
         s"$displayName[0]" -> "First business",
         s"$displayName[1]" -> "",

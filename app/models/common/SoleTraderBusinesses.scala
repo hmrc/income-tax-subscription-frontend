@@ -27,14 +27,11 @@ case class SoleTraderBusinesses(businesses: Seq[SoleTraderBusiness]) {
     }
   }
 
-  def getDuplicateBusinessName: Option[String] = getBusinessesWithDuplicateNames.headOption.flatMap(_.name)
-
-  def updateBusinessNames(displayNames: Seq[String]): SoleTraderBusinesses = {
-    require(displayNames.size == businesses.size, "Must have a name for each business")
-    val updatedBusinesses = businesses.zip(displayNames).map {
-      case (business, businessName) => business.copy(name = Some(businessName))
-    }
-    copy(businesses = updatedBusinesses)
+  def addDisplayNames(displayNames: Seq[String]): SoleTraderBusinesses = {
+    require(displayNames.size == businesses.size, "Must have a display name for each business")
+    copy(businesses = businesses.zip(displayNames).map {
+      case (business, displayName) => business.copy(displayName = Some(displayName))
+    })
   }
 }
 

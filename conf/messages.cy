@@ -991,7 +991,7 @@ agent.business.progress-saved.content.sign-up-link                    = parhau i
 agent.business.progress-saved.content.sign-up-another-client-link     = cofrestru cleient arall
 agent.business.progress-saved.content.paragraph2                      = Os byddwch yn allgofnodi, bydd angen i chi fewngofnodi eto gan ddefnyddio’r Dynodydd Defnyddiwr (ID) a’r cyfrinair rydych yn eu defnyddio ar gyfer eich cyfrif gwasanaethau asiant.
 
-#Review business names page
+#Self Employed Business Display Name page
 individual.business-display-name.title                          = Adolygu enwau eich busnesau ar gyfer eich ffynonellau incwm
 agent.business-display-name.title                               = Adolygu enwau’r busnesau ar gyfer ffynonellau incwm eich cleient
 individual.business-display-name.heading                        = Adolygu enwau eich busnesau ar gyfer eich ffynonellau incwm

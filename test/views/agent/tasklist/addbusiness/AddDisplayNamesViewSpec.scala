@@ -28,11 +28,12 @@ class AddDisplayNamesViewSpec extends ViewSpec {
 
   private val addDisplayNames: AddDisplayNames = app.injector.instanceOf[AddDisplayNames]
   private val businesses = Seq(
-    SoleTraderBusiness(id = "business-1", name = Some("Business one"), trade = Some("Trade one")),
-    SoleTraderBusiness(id = "business-2", name = Some("Business two"), trade = Some("Trade two"))
+    SoleTraderBusiness(id = "business-1", name = Some("Business one"), displayName = Some("Renamed business one"), trade = Some("Trade one")),
+    SoleTraderBusiness(id = "business-2", name = Some("Business two"), trade = Some("Trade two")),
+    SoleTraderBusiness(id = "business-3", name = Some("Business three"), displayName = Some("Renamed business three"), trade = Some("Trade three"))
   )
   private val page: HtmlFormat.Appendable = addDisplayNames(
-    DisplayNameForm.displayNameForm,
+    DisplayNameForm.displayNameForm.fill(businesses.map(_.displayName.getOrElse(""))),
     testCall,
     businesses,
     Some("Business one")
@@ -53,11 +54,13 @@ class AddDisplayNamesViewSpec extends ViewSpec {
 
       main.selectSeq("h2").map(_.text) mustBe Seq(
         AgentDisplayNamesContent.subHeading(1),
-        AgentDisplayNamesContent.subHeading(2)
+        AgentDisplayNamesContent.subHeading(2),
+        AgentDisplayNamesContent.subHeading(3)
       )
       main.selectSeq("h3").map(_.text) mustBe Seq(
         AgentDisplayNamesContent.question(1),
-        AgentDisplayNamesContent.question(2)
+        AgentDisplayNamesContent.question(2),
+        AgentDisplayNamesContent.question(3)
       )
       main.text must include("As your client has more than one business called Business one")
       main.text must include("We recommend you add something to each of your client’s business names.")
@@ -68,9 +71,17 @@ class AddDisplayNamesViewSpec extends ViewSpec {
       main.text must include("Trade one")
       main.text must include("Business two")
       main.text must include("Trade two")
+      main.text must include("Business three")
+      main.text must include("Trade three")
       main.selectSeq("input").map(_.attr("name")) must contain theSameElementsAs Seq(
         "business-display-name[0]",
-        "business-display-name[1]"
+        "business-display-name[1]",
+        "business-display-name[2]"
+      )
+      main.selectSeq("input").map(_.attr("value")) mustBe Seq(
+        "Renamed business one",
+        "",
+        "Renamed business three"
       )
       main.selectHead("form").attr("action") mustBe testCall.url
       main.selectHead("button[type=submit]").text mustBe AgentDisplayNamesContent.confirmAndContinue

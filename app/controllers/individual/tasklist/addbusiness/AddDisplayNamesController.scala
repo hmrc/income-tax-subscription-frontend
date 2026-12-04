@@ -38,17 +38,20 @@ class AddDisplayNamesController @Inject()(view: AddDisplayNames,
 
   def show(editMode: Boolean): Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference) map { soleTraderBusinesses =>
+      val duplicateBusinessName = soleTraderBusinesses.getBusinessesWithDuplicateNames.headOption.flatMap(_.name)
       Ok(view(
-        displayNameForm = DisplayNameForm.displayNameForm,
+        displayNameForm = DisplayNameForm.displayNameForm.fill(soleTraderBusinesses.businesses.map(_.displayName.getOrElse(""))),
         postAction = controllers.individual.tasklist.addbusiness.routes.AddDisplayNamesController.submit(editMode),
         businesses = soleTraderBusinesses.businesses,
-        duplicateBusinessName = soleTraderBusinesses.getDuplicateBusinessName
+        duplicateBusinessName = duplicateBusinessName
       ))
     }
   }
 
   def submit(editMode: Boolean): Action[AnyContent] = (identify andThen journeyRefiner).async { implicit request =>
     subscriptionDetailsService.fetchAllSoleTraderBusinesses(request.reference).flatMap { soleTraderBusinesses =>
+      val duplicateBusinessName = soleTraderBusinesses.getBusinessesWithDuplicateNames.headOption.flatMap(_.name)
+
       DisplayNameForm.validateDisplayNames(
         DisplayNameForm.displayNameForm.bindFromRequest(),
         soleTraderBusinesses.businesses.size
@@ -58,10 +61,10 @@ class AddDisplayNamesController @Inject()(view: AddDisplayNames,
             displayNameForm = formWithErrors,
             postAction = controllers.individual.tasklist.addbusiness.routes.AddDisplayNamesController.submit(editMode),
             businesses = soleTraderBusinesses.businesses,
-            duplicateBusinessName = soleTraderBusinesses.getDuplicateBusinessName
+            duplicateBusinessName = duplicateBusinessName
           ))),
         displayNames => {
-          val businessesWithDisplayNames = soleTraderBusinesses.updateBusinessNames(displayNames)
+          val businessesWithDisplayNames = soleTraderBusinesses.addDisplayNames(displayNames)
           subscriptionDetailsService.saveBusinesses(request.reference, businessesWithDisplayNames.businesses) map {
             case Right(_) if editMode => Redirect(controllers.individual.routes.GlobalCheckYourAnswersController.show)
             case Right(_) => Redirect(controllers.individual.sps.routes.SPSHandoffController.redirectToSPS)

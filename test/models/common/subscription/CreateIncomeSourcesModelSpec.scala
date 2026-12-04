@@ -167,6 +167,7 @@ class CreateIncomeSourcesModelSpec extends PlaySpec with MustMatchers {
         businesses = Seq(SoleTraderBusiness(
           id = "testBusinessId",
           name = "testBusinessName",
+          displayName = Some("testDisplayName"),
           trade = "testBusinessTrade",
           startDate = Some(now),
           address = Address(
@@ -187,8 +188,25 @@ class CreateIncomeSourcesModelSpec extends PlaySpec with MustMatchers {
 
     "create income sources successfully" when {
 
-      "a business is provided correctly" in {
+      "a business has a display name" in {
         val result = CreateIncomeSourcesModel.createIncomeSources(testNino, completeDetails)
+
+        result.soleTraderBusinesses.get.businesses.head.businessName mustBe
+          Some(BusinessNameModel("testDisplayName"))
+      }
+
+      "a business does not have a display name" in {
+        val detailsWithoutDisplayName = completeDetails.copy(
+          incomeSources = completeDetails.incomeSources.copy(
+            soleTraderBusinesses = completeDetails.incomeSources.soleTraderBusinesses.map { businesses =>
+              businesses.copy(
+                businesses = businesses.businesses.map(_.copy(displayName = None))
+              )
+            }
+          )
+        )
+
+        val result = CreateIncomeSourcesModel.createIncomeSources(testNino, detailsWithoutDisplayName)
 
         result.soleTraderBusinesses.get.businesses.head.businessName mustBe
           Some(BusinessNameModel("testBusinessName"))
