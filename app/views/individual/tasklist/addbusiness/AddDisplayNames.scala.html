@@ -59,11 +59,10 @@
                         row(messages("business-display-name.business-name"), business.name.getOrElse(""))
                     )
                 ))
-                <h3 class="govuk-heading-s">@messages("individual.business-display-name.question", index + 1)</h3>
                 @textInputHelper(
                     field = displayNameForm(s"${DisplayNameForm.displayName}[$index]"),
                     label = messages("individual.business-display-name.question", index + 1),
-                    isLabelHidden = true,
+                    isLabelHidden = false,
                     hint = Some(messages("business-display-name.hint")),
                     isPageHeading = false,
                     autoComplete = Some("organization")

@@ -57,11 +57,10 @@ class AddDisplayNamesViewSpec extends ViewSpec {
         AgentDisplayNamesContent.subHeading(2),
         AgentDisplayNamesContent.subHeading(3)
       )
-      main.selectSeq("h3").map(_.text) mustBe Seq(
-        AgentDisplayNamesContent.question(1),
-        AgentDisplayNamesContent.question(2),
-        AgentDisplayNamesContent.question(3)
-      )
+      main.text must include(AgentDisplayNamesContent.question(1))
+      main.text must include(AgentDisplayNamesContent.question(2))
+      main.text must include(AgentDisplayNamesContent.question(3))
+
       main.text must include("As your client has more than one business called Business one")
       main.text must include("We recommend you add something to each of your client’s business names.")
       main.text must include("This only affects how your client’s businesses are identified across HMRC services and in the software.")
