@@ -1015,29 +1015,33 @@ agent.business.progress-saved.content.sign-up-another-client-link     = sign up 
 agent.business.progress-saved.content.paragraph2                      = If you sign out, you’ll need to sign in again using the user ID and password you use for your agent services account.
 
 #Self Employed Business Display Name page
-individual.business-display-name.title                          = Create display labels for your income sources
-agent.business-display-name.title                               = Create display labels for your client’s income sources
-individual.business-display-name.heading                        = Create display labels for your income sources
-agent.business-display-name.heading                             = Create display labels for your client’s income sources
-individual.business-display-name.para-one                       = As you have more than one business with the same name, you need to add a display label to make it easier to tell them apart in your software.
-agent.business-display-name.para-one                            = As your client has more than one business with the same name, you need to add a display label to make it easier to tell them apart in your software.
-individual.business-display-name.para-two                       = The label is for your reference only and does not need to match your actual business name.
-agent.business-display-name.para-two                            = The label is for reference only and does not need to match your client’s actual business name.
-individual.business-display-name.warning                        = Make a note of the label you choose, as it will affect how your business is identified across HMRC services and in your software.
-agent.business-display-name.warning                             = Make a note of the label you choose, as it will affect how your client’s business is identified across HMRC services and in your software.
+individual.business-display-name.title                          = Review your business names for your income sources
+agent.business-display-name.title                               = Review the business names for your client’s income sources
+individual.business-display-name.heading                        = Review your business names for your income sources
+agent.business-display-name.heading                             = Review the business names for your client’s income sources
+individual.business-display-name.para-one                       = As you have more than one business called {0}, you need to update your business names to make it easier to tell them apart.
+agent.business-display-name.para-one                            = As your client has more than one business called {0}, you need to update the names to make it easier to tell them apart.
+individual.business-display-name.para-two                       = We recommend you add something to each of your business’s names. For example, someone with two businesses named “John Smith” might rename them “John Smith Baking” and “John Smith Catering”.
+agent.business-display-name.para-two                            = We recommend you add something to each of your client’s business names. For example, someone with two businesses named “John Smith” might rename them “John Smith Baking” and “John Smith Catering”.
+individual.business-display-name.para-three                     = This only affects how your business is identified across HMRC services and in your software.
+agent.business-display-name.para-three                          = This only affects how your client’s businesses are identified across HMRC services and in the software.
+individual.business-display-name.warning                        = You will not need to change your business name anywhere else (such as when dealing with customers or banks).
+agent.business-display-name.warning                             = Your client will not need to change the business name anywhere else (such as when dealing with customers or banks).
 business-display-name.sub-heading                               = Sole trader business {0}
 business-display-name.trade                                     = Trade
 business-display-name.business-name                             = Business name
-individual.business-display-name.question                       = What label do you want to give to sole trader business {0}?
-agent.business-display-name.question                            = What label will be suitable for sole trader business {0}?
-business-display-name.hint                                      = Enter something that will help you tell this income source apart from others.
+individual.business-display-name.question                       = What’s the updated name for your sole trader business {0}?
+agent.business-display-name.question                            = What business name do you want to give to sole trader business {0}?
+business-display-name.hint                                      = Only include uppercase or lowercase letters, full stops, commas, digits, and special characters &, ’, /, \\, -.
 
-error.display-name.business-display-name.empty                = Enter a business name display labels
-error.display-name.business-display-name.max-length           = Business name display labels must be 35 characters or less
-error.display-name.business-display-name.min-length           = Business name display labels must have at least 2 letters
-error.display-name.business-display-name.invalid              = Business name display labels can only include letters, numbers and permitted punctuation
-error.display-name.duplicate                                  = The business name display labels cannot be the same
-error.display-name.count                                      = Enter a display label for each business shown
+error.display-name.business-display-name.empty                = Add an updated name for this sole trader business
+error.display-name.business-display-name.empty.individual     = Add an updated name for your sole trader business {0}
+error.display-name.business-display-name.empty.agent          = Add an updated name for your client’s sole trader business {0}
+error.display-name.business-display-name.max-length           = The updated business name must be 35 characters or less
+error.display-name.business-display-name.min-length           = The updated business name must have at least 2 letters
+error.display-name.business-display-name.invalid              = The updated business name can only include uppercase or lowercase letters, full stops, commas, digits, and special characters &, ’, /, \\, -.
+error.display-name.duplicate                                  = The updated business names cannot be the same
+error.display-name.count                                      = Add an updated name for each business shown
 
 ## Cannot go back to previous client
 agent.cannot-go-back-previous-client.title                      = Sorry, there is a problem

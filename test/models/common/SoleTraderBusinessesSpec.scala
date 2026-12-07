@@ -38,15 +38,15 @@ class SoleTraderBusinessesSpec extends PlaySpec {
     }
 
     "addDisplayNames" should {
-      "update only businesses with duplicate names, and preserve the original order" in {
+      "update every business, including those with unique names, and preserve the original order" in {
         val duplicateOne = SoleTraderBusiness(id = "1", name = Some("Business"))
         val unique = SoleTraderBusiness(id = "2", name = Some("Another business"))
         val duplicateTwo = SoleTraderBusiness(id = "3", name = Some("Business"))
         val businesses = SoleTraderBusinesses(Seq(duplicateOne, unique, duplicateTwo))
 
-        businesses.addDisplayNames(Seq("First label", "Second label")).businesses mustBe Seq(
+        businesses.addDisplayNames(Seq("First label", "Unique label", "Second label")).businesses mustBe Seq(
           duplicateOne.copy(displayName = Some("First label")),
-          unique,
+          unique.copy(displayName = Some("Unique label")),
           duplicateTwo.copy(displayName = Some("Second label"))
         )
       }

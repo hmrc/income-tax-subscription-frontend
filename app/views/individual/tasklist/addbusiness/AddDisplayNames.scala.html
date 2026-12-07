@@ -31,7 +31,7 @@
     govukInsetText: GovukInsetText
 )
 
-@(displayNameForm: Form[Seq[String]], postAction: Call, businesses: Seq[SoleTraderBusiness])(implicit request: Request[_], messages: Messages)
+@(displayNameForm: Form[Seq[String]], postAction: Call, businesses: Seq[SoleTraderBusiness], duplicateBusinessName: Option[String])(implicit request: Request[_], messages: Messages)
 
 
 @mainTemplate(title = messages("individual.business-display-name.title"), optForm = Some(displayNameForm)) {
@@ -39,8 +39,9 @@
     <h1 class="govuk-heading-xl">@messages("individual.business-display-name.heading")</h1>
     
     
-    <p class="govuk-body">@messages("individual.business-display-name.para-one")</p>
+    <p class="govuk-body">@messages("individual.business-display-name.para-one", duplicateBusinessName.getOrElse(""))</p>
     <p class="govuk-body">@messages("individual.business-display-name.para-two")</p>
+    <p class="govuk-body">@messages("individual.business-display-name.para-three")</p>
     
     @govukInsetText(InsetText(
         content = Text(messages("individual.business-display-name.warning"))
@@ -61,6 +62,7 @@
                 @textInputHelper(
                     field = displayNameForm(s"${DisplayNameForm.displayName}[$index]"),
                     label = messages("individual.business-display-name.question", index + 1),
+                    isLabelHidden = false,
                     hint = Some(messages("business-display-name.hint")),
                     isPageHeading = false,
                     autoComplete = Some("organization")
@@ -70,7 +72,7 @@
         
         @saveAndContinueButtonHelper(
             isIndividual = true,
-            saveAndContinueText = Some(messages("base.save-and-continue")),
+            saveAndContinueText = Some(messages("base.confirm-and-continue")),
             saveAndReturnReference = Some("income-sources")
         )
     }

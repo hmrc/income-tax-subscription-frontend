@@ -28,15 +28,9 @@ case class SoleTraderBusinesses(businesses: Seq[SoleTraderBusiness]) {
   }
 
   def addDisplayNames(displayNames: Seq[String]): SoleTraderBusinesses = {
-    val businessesWithDuplicateNames = getBusinessesWithDuplicateNames
-    require(displayNames.size == businessesWithDuplicateNames.size, "Must have a display name for each business with a duplicate name")
-
-    val displayNamesByBusinessId = businessesWithDuplicateNames.map(_.id).zip(displayNames).toMap
-    copy(businesses = businesses.map { business =>
-      displayNamesByBusinessId.get(business.id) match {
-        case Some(displayName) => business.copy(displayName = Some(displayName))
-        case None => business
-      }
+    require(displayNames.size == businesses.size, "Must have a display name for each business")
+    copy(businesses = businesses.zip(displayNames).map {
+      case (business, displayName) => business.copy(displayName = Some(displayName))
     })
   }
 }
