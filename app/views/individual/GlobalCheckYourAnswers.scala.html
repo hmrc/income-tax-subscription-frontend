@@ -17,6 +17,7 @@
 @import models.common.{IncomeSources => _, SoleTraderBusinesses => _, _}
 @import models._
 @import models.common.business.SelfEmploymentData
+@import services.GetCompleteDetailsService.SoleTraderBusiness
 @import services.GetCompleteDetailsService._
 @import services.GetCompleteDetailsService.IncomeSources
 @import utilities.AccountingPeriodUtil
@@ -185,48 +186,7 @@
                             )
                         ))
                     ),
-                    SummaryListRow(
-                        key = Key(content = Text(messages("individual.global-check-your-answers.income-sources.self-employment.name"))),
-                        value = Value(content = Text(business.name)),
-                        actions = Some(Actions(
-                            items = Seq(
-                                ActionItem(
-                                    href = s"${appConfig.incomeTaxSelfEmploymentsSoleTraderBusinessNameUrl}?id=${business.id}&isEditMode=true&isGlobalEdit=true",
-                                    content = Text(messages("base.change")),
-                                    visuallyHiddenText = Some(messages(
-                                        key = "individual.global-check-your-answers.income-sources.self-employment.hidden-text",
-                                        args = Seq(
-                                            messages("individual.global-check-your-answers.income-sources.self-employment.name"),
-                                            business.trade,
-                                            business.name
-                                        ): _*
-                                    ))
-                                )
-                            )
-                        ))
-                    )
-                ) ++ business.displayName.map { displayName =>
-                    SummaryListRow(
-                        key = Key(content = Text(messages("individual.global-check-your-answers.income-sources.self-employment.display-name"))),
-                        value = Value(content = Text(displayName)),
-                        actions = Some(Actions(
-                            items = Seq(
-                                ActionItem(
-                                    href = controllers.individual.tasklist.addbusiness.routes.AddDisplayNamesController.show(editMode = true).url,
-                                    content = Text(messages("base.change")),
-                                    visuallyHiddenText = Some(messages(
-                                        key = "individual.global-check-your-answers.income-sources.self-employment.hidden-text",
-                                        args = Seq(
-                                            messages("individual.global-check-your-answers.income-sources.self-employment.display-name"),
-                                            business.trade,
-                                            business.name
-                                        ): _*
-                                    ))
-                                )
-                            )
-                        ))
-                    )
-                }.toSeq ++ Seq(
+                    getSoleTraderBusinessNameToDisplay(business),
                     SummaryListRow(
                         key = Key(content = Text(messages("individual.global-check-your-answers.income-sources.self-employment.start-date"))),
                         value = Value(content = Text(
@@ -275,6 +235,52 @@
             ))
         }
     }
+}
+
+@getSoleTraderBusinessNameToDisplay(business: SoleTraderBusiness) = @{
+    business.displayName.fold(
+        SummaryListRow(
+            key = Key(content = Text(messages("individual.global-check-your-answers.income-sources.self-employment.name"))),
+            value = Value(content = Text(business.name)),
+            actions = Some(Actions(
+                items = Seq(
+                    ActionItem(
+                        href = s"${appConfig.incomeTaxSelfEmploymentsSoleTraderBusinessNameUrl}?id=${business.id}&isEditMode=true&isGlobalEdit=true",
+                        content = Text(messages("base.change")),
+                        visuallyHiddenText = Some(messages(
+                            key = "individual.global-check-your-answers.income-sources.self-employment.hidden-text",
+                            args = Seq(
+                                messages("individual.global-check-your-answers.income-sources.self-employment.name"),
+                                business.trade,
+                                business.name
+                            ): _*
+                        ))
+                    )
+                )
+            ))
+        )
+    )(displayName =>
+        SummaryListRow(
+            key = Key(content = Text(messages("individual.global-check-your-answers.income-sources.self-employment.display-name"))),
+            value = Value(content = Text(displayName)),
+            actions = Some(Actions(
+                items = Seq(
+                    ActionItem(
+                        href = controllers.individual.tasklist.addbusiness.routes.AddDisplayNamesController.show(editMode = true).url,
+                        content = Text(messages("base.change")),
+                        visuallyHiddenText = Some(messages(
+                            key = "individual.global-check-your-answers.income-sources.self-employment.hidden-text",
+                            args = Seq(
+                                messages("individual.global-check-your-answers.income-sources.self-employment.display-name"),
+                                business.trade,
+                                business.name
+                            ): _*
+                        ))
+                    )
+                )
+            ))
+        )
+    )
 }
 
 @toUKPropertyDisplay(ukProperty: UKProperty) = {
