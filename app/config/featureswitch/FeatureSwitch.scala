@@ -30,6 +30,9 @@ object FeatureSwitch {
     ThrottlingFeature,
     AgentRelationshipSingleCall,
     TaxYear27To28Plus,
+    SetupVAndCSessionData,
+    CompositeEnrolmentKey,
+    DistributedKnownFactsPattern,
     SubmissionAuditUpdate,
     DisplayName
   )
