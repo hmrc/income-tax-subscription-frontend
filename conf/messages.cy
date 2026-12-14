@@ -1120,7 +1120,7 @@ individual.global-check-your-answers.income-sources.self-employment.change      
 individual.global-check-your-answers.income-sources.self-employment.hidden-text                 = {0} busnesau unig fasnachwr {1}, {2}
 individual.global-check-your-answers.income-sources.self-employment.trade                       = Gwaith masnach
 individual.global-check-your-answers.income-sources.self-employment.name                        = Enw’r busnes
-individual.global-check-your-answers.income-sources.self-employment.display-name                = Yr enw sy’n cael ei ddangos
+individual.global-check-your-answers.income-sources.self-employment.display-name                = Enw’r busnes wedi’i ddiweddaru
 individual.global-check-your-answers.income-sources.self-employment.start-date                  = Dyddiad dechrau’r busnes
 individual.global-check-your-answers.income-sources.self-employment.before-start-date-limit     = Cyn 6 Ebrill {0}
 individual.global-check-your-answers.income-sources.self-employment.address                     = Cyfeiriad y busnes

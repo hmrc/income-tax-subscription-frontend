@@ -180,17 +180,6 @@ class GlobalCheckYourAnswersViewSpec extends ViewSpec {
                 )
               ),
               SummaryListRowValues(
-                key = GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name,
-                value = Some("ABC-1"),
-                actions = Seq(
-                  SummaryListActionValues(
-                    href = s"${appConfig.incomeTaxSelfEmploymentsSoleTraderBusinessNameUrl}?id=id-1&isEditMode=true&isGlobalEdit=true",
-                    text = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.change} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-1, ABC-1",
-                    visuallyHidden = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-1, ABC-1"
-                  )
-                )
-              ),
-              SummaryListRowValues(
                 key = GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.displayName,
                 value = Some("ABC-1-display"),
                 actions = Seq(
@@ -239,17 +228,6 @@ class GlobalCheckYourAnswersViewSpec extends ViewSpec {
                     href = s"${appConfig.incomeTaxSelfEmploymentsSoleTraderTradeNameUrl}?id=id-1&isEditMode=true&isGlobalEdit=true",
                     text = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.change} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.trade} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-1, ABC-1",
                     visuallyHidden = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.trade} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-1, ABC-1"
-                  )
-                )
-              ),
-              SummaryListRowValues(
-                key = GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name,
-                value = Some("ABC-1"),
-                actions = Seq(
-                  SummaryListActionValues(
-                    href = s"${appConfig.incomeTaxSelfEmploymentsSoleTraderBusinessNameUrl}?id=id-1&isEditMode=true&isGlobalEdit=true",
-                    text = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.change} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-1, ABC-1",
-                    visuallyHidden = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-1, ABC-1"
                   )
                 )
               ),
@@ -348,8 +326,6 @@ class GlobalCheckYourAnswersViewSpec extends ViewSpec {
         }
 
         "display the next sole trader business" in {
-
-
           document().mainContent.selectNth("#sole-trader-business-heading", 2).text mustBe GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.heading2
 
           def summaryList: Element = document().mainContent.selectNth(".govuk-summary-list", 4)
@@ -363,17 +339,6 @@ class GlobalCheckYourAnswersViewSpec extends ViewSpec {
                   href = s"${appConfig.incomeTaxSelfEmploymentsSoleTraderTradeNameUrl}?id=id-2&isEditMode=true&isGlobalEdit=true",
                   text = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.change} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.trade} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-2, ABC-2",
                   visuallyHidden = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.trade} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-2, ABC-2"
-                )
-              )
-            ),
-            SummaryListRowValues(
-              key = GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name,
-              value = Some("ABC-2"),
-              actions = Seq(
-                SummaryListActionValues(
-                  href = s"${appConfig.incomeTaxSelfEmploymentsSoleTraderBusinessNameUrl}?id=id-2&isEditMode=true&isGlobalEdit=true",
-                  text = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.change} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-2, ABC-2",
-                  visuallyHidden = s"${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.name} ${GlobalCheckYourAnswersMessages.IncomeSources.SoleTrader.details} Plumbing-2, ABC-2"
                 )
               )
             ),
@@ -579,7 +544,7 @@ class GlobalCheckYourAnswersViewSpec extends ViewSpec {
         val details: String = "of sole trader business"
         val trade: String = "Trade"
         val name: String = "Business name"
-        val displayName: String = "Display name"
+        val displayName: String = "Updated business name"
         val startDate: String = "Business start date"
         val address: String = "Business address"
         val beforeStartDateLimit: String = s"Before 6 April ${AccountingPeriodUtil.getStartDateLimit.getYear}"
