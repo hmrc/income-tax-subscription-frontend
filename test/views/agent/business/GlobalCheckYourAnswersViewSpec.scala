@@ -433,7 +433,7 @@ class GlobalCheckYourAnswersViewSpec extends ViewSpec {
         val detailsKey: String = "Business details"
         val trade: String = "Trade"
         val name: String = "Business name"
-        val displayName: String = "Display name"
+        val displayName: String = "Updated business name"
         val startDate: String = "Business start date"
         val address: String = "Business address"
         val beforeStartDateLimit = s"Before 6 April ${AccountingPeriodUtil.getStartDateLimit.getYear}"
