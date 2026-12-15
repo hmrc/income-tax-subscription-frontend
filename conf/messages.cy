@@ -538,6 +538,14 @@ individual.digitally-exempt.para1                                    = Mae’n r
 individual.digitally-exempt.para2.link-text                          = Dysgwch ragor am esemptiadau 
 individual.digitally-exempt.para2.link-href                          = https://www.gov.uk/guidance/apply-for-an-exemption-from-making-tax-digital-for-income-tax-if-you-are-digitally-excluded#after-you-have-applied
 
+individual.already-signed-up-exempt.heading                          = Rydych yn esempt rhag defnyddio Troi Treth yn Ddigidol ar gyfer Treth Incwm
+individual.already-signed-up-exempt.para                             = Mae CThEF wedi cytuno eich bod wedi’ch cau allan o’r byd digidol. Mae hyn yn golygu nad oes angen i chi ei ddefnyddio oni bai bod eich amgylchiadau’n newid.
+individual.already-signed-up-exempt.next-steps.heading               = Camau nesaf
+individual.already-signed-up-exempt.next-steps.para-one              = {0} os bydd eich amgylchiadau’n newid.
+individual.already-signed-up-exempt.next-steps.para-one.link-text    = Mae’n rhaid i chi roi gwybod i CThEF
+individual.already-signed-up-exempt.next-steps.para-one.link-href    = https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy
+individual.already-signed-up-exempt.next-steps.para-two              = Gallwch reoli’ch manylion Hunanasesiad a gwasanaethau eraill drwy fewngofnodi i’ch cyfrif gwasanaethau ar-lein CThEF.
+
 ## Errors ##
 
 error.business.what-year-to-sign-up.empty                            = Dewiswch y flwyddyn dreth yr ydych am gofrestru ar ei chyfer

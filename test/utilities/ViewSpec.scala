@@ -247,6 +247,13 @@ trait ViewSpec extends UnitTestTrait with Matchers with GuiceOneAppPerSuite with
 
   implicit class ElementTests(element: Element) {
 
+    def mustHaveNewTabLink(text: String, href: String): Assertion = {
+      element.text mustBe s"$text (opens in new tab)"
+      element.attr("href") mustBe href
+      element.attr("target") mustBe "_blank"
+      element.attr("rel") mustBe "noopener noreferrer"
+    }
+
     def mustHaveCaption(caption: String, isSection: Boolean): Assertion = {
 
       val checkpoint: Checkpoint = new Checkpoint()

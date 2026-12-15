@@ -364,6 +364,12 @@ trait ComponentSpecBase extends AnyWordSpecLike with Matchers with OptionValues 
     def postCheckIncomeSources: WSResponse =
       post("/hand-offs/check-income-sources")(Map.empty)
 
+    def getAlreadySignedUpExempt: WSResponse =
+      get("/hand-offs/already-signed-up-exempt")
+
+    def postAlreadySignedUpExempt: WSResponse =
+      post("/hand-offs/already-signed-up-exempt")(Map.empty)
+
     def submitMainIncomeError(): WSResponse =
       post("/error/main-income")(Map.empty)
 

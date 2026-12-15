@@ -155,6 +155,9 @@ POST        /final-check-your-answers                            controllers.ind
 GET         /hand-offs/opted-out                                 controllers.individual.handoffs.OptedOutController.show
 POST        /hand-offs/opted-out                                 controllers.individual.handoffs.OptedOutController.submit
 
+GET         /hand-offs/already-signed-up-exempt                   controllers.individual.handoffs.AlreadySignedUpExemptController.show
+POST        /hand-offs/already-signed-up-exempt                   controllers.individual.handoffs.AlreadySignedUpExemptController.submit
+
 GET         /hand-offs/check-income-sources                      controllers.individual.handoffs.CheckIncomeSourcesController.show
 POST        /hand-offs/check-income-sources                      controllers.individual.handoffs.CheckIncomeSourcesController.submit
 
