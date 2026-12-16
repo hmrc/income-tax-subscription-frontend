@@ -547,8 +547,15 @@ individual.digitally-exempt.para1                                    = You must 
 individual.digitally-exempt.para2.link-text                          = Find out more about exemptions 
 individual.digitally-exempt.para2.link-href                          = https://www.gov.uk/guidance/apply-for-an-exemption-from-making-tax-digital-for-income-tax-if-you-are-digitally-excluded#after-you-have-applied
 
-## Errors ##
+individual.already-signed-up-exempt.heading                          = You’re exempt from Making Tax Digital for Income Tax
+individual.already-signed-up-exempt.para                             = This means you do not have to use it unless your circumstances change.
+individual.already-signed-up-exempt.next-steps.heading               = Next steps
+individual.already-signed-up-exempt.next-steps.para-one              = If your circumstances change, {0}.
+individual.already-signed-up-exempt.next-steps.para-one.link-text    = you must let HMRC know
+individual.already-signed-up-exempt.next-steps.para-one.link-href    = https://www.gov.uk/find-hmrc-contacts/self-assessment-general-enquiries
+individual.already-signed-up-exempt.next-steps.para-two              = You can manage your Self Assessment details and other services by signing into your HMRC online services account.
 
+## Errors ##
 error.business.what-year-to-sign-up.empty                         = Select the tax year you want to sign up for
 error.business.what-year-to-sign-up.invalid                       = Select the tax year you want to sign up for
 agent.error.business.what-year-to-sign-up.empty                 = Select the tax year you want to sign your client up for

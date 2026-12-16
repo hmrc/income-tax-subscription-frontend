@@ -35,15 +35,20 @@ class AlreadyEnrolledResolver @Inject()(subscriptionConnector: SubscriptionConne
                                        (implicit executionContext: ExecutionContext) {
 
   def resolve(nino: String, sessionData: SessionData)(implicit hc: HeaderCarrier): Future[Call] = {
-    subscriptionConnector.getSubscription(nino) flatMap {
-      case Right(Some(SubscriptionSuccess(_, Some(HmrcLedUnconfirmed)))) =>
-        Future.successful(controllers.individual.handoffs.routes.CheckIncomeSourcesController.show)
-      case Right(_) =>
-        getITSAStatusService.getITSAStatus(sessionData).map(_.map(_.status)) map {
-          case Some(GetITSAStatus.Annual) => controllers.individual.handoffs.routes.OptedOutController.show
-          case _ => controllers.individual.handoffs.routes.AlreadySignedUpController.show
+    getITSAStatusService.getITSAStatus(sessionData).map(_.map(_.status)) flatMap {
+      case Some(GetITSAStatus.DigitallyExempt | GetITSAStatus.MTDExempt) =>
+        Future.successful(controllers.individual.handoffs.routes.AlreadySignedUpExemptController.show)
+      case itsaStatus =>
+        subscriptionConnector.getSubscription(nino) map {
+          case Right(Some(SubscriptionSuccess(_, Some(HmrcLedUnconfirmed)))) =>
+            controllers.individual.handoffs.routes.CheckIncomeSourcesController.show
+          case Right(_) =>
+            itsaStatus match {
+              case Some(GetITSAStatus.Annual) => controllers.individual.handoffs.routes.OptedOutController.show
+              case _ => controllers.individual.handoffs.routes.AlreadySignedUpController.show
+            }
+          case Left(_) => throw new InternalServerException("[AlreadyEnrolledResolver][resolve] - Unable to fetch the business details.")
         }
-      case Left(_) => throw new InternalServerException("[AlreadyEnrolledResolver][resolve] - Unable to fetch the business details.")
     }
   }
 

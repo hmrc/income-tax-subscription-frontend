@@ -19,11 +19,14 @@ package controllers.individual.resolvers
 import config.featureswitch.FeatureSwitching
 import connectors.individual.subscription.mocks.MockSubscriptionConnector
 import models.common.subscription.SubscriptionSuccess
-import models.status.GetITSAStatus.{Annual, MTDMandated, MTDVoluntary}
-import models.{CustomerLed, HmrcLedConfirmed, SessionData}
+import models.status.GetITSAStatus.{Annual, DigitallyExempt, MTDExempt, MTDMandated, MTDVoluntary}
+import models.{CustomerLed, HmrcLedConfirmed, HmrcLedUnconfirmed, SessionData}
+import org.mockito.ArgumentMatchers
+import org.mockito.Mockito.{reset, verify, verifyNoInteractions, when}
 import org.scalatestplus.play.PlaySpec
 import play.api.test.Helpers.{await, defaultAwaitTimeout}
 import services.mocks.MockGetITSAStatusService
+import uk.gov.hmrc.http.{HeaderCarrier, InternalServerException}
 
 import scala.concurrent.Future
 import scala.language.postfixOps
@@ -36,7 +39,37 @@ class AlreadyEnrolledResolverSpec extends PlaySpec with MockSubscriptionConnecto
   val testMTDITID: String = "test-mtditid"
   val testSessionData: SessionData = SessionData()
 
+  override def beforeEach(): Unit = {
+    super.beforeEach()
+    reset(mockSubscriptionConnector)
+  }
+
+  private def verifySingleStatusCall(): Unit =
+    verify(mockGetITSAStatusService).getITSAStatus(ArgumentMatchers.eq(testSessionData))(ArgumentMatchers.any[HeaderCarrier]())
+
   "resolve" must {
+    "return the exempt handoff without fetching subscription details" when {
+      Seq(DigitallyExempt, MTDExempt).foreach { status =>
+        s"the user has $status status" in {
+          mockGetITSAStatusSuccess()(Some(status))
+
+          await(TestAlreadyEnrolledResolver.resolve(testNino, testSessionData)) mustBe
+            controllers.individual.handoffs.routes.AlreadySignedUpExemptController.show
+          verifySingleStatusCall()
+          verifyNoInteractions(mockSubscriptionConnector)
+        }
+      }
+    }
+    "return the check income sources route" when {
+      "the user has an unconfirmed HMRC-led subscription, even with annual status" in {
+        setupMockGetSubscription(testNino)(Future.successful(Right(Some(SubscriptionSuccess(testMTDITID, Some(HmrcLedUnconfirmed))))))
+        mockGetITSAStatusSuccess()(Some(Annual))
+
+        await(TestAlreadyEnrolledResolver.resolve(testNino, testSessionData)) mustBe
+          controllers.individual.handoffs.routes.CheckIncomeSourcesController.show
+        verifySingleStatusCall()
+      }
+    }
     "return the opt back in route" when {
       "the user has an annual status" in {
         setupMockGetSubscription(testNino)(Future.successful(Right(Some(SubscriptionSuccess(testMTDITID, Some(HmrcLedConfirmed))))))
@@ -44,6 +77,7 @@ class AlreadyEnrolledResolverSpec extends PlaySpec with MockSubscriptionConnecto
 
         await(TestAlreadyEnrolledResolver.resolve(testNino, testSessionData)).url mustBe
           controllers.individual.handoffs.routes.OptedOutController.show.url
+        verifySingleStatusCall()
       }
     }
     "return the already enrolled route" when {
@@ -53,6 +87,7 @@ class AlreadyEnrolledResolverSpec extends PlaySpec with MockSubscriptionConnecto
 
         await(TestAlreadyEnrolledResolver.resolve(testNino, testSessionData)).url mustBe
           controllers.individual.handoffs.routes.AlreadySignedUpController.show.url
+        verifySingleStatusCall()
       }
       "the user is already signed up with a channel of confirmed triggered migrated with a non annual status" in {
         setupMockGetSubscription(testNino)(Future.successful(Right(Some(SubscriptionSuccess(testMTDITID, Some(HmrcLedConfirmed))))))
@@ -60,6 +95,7 @@ class AlreadyEnrolledResolverSpec extends PlaySpec with MockSubscriptionConnecto
 
         await(TestAlreadyEnrolledResolver.resolve(testNino, testSessionData)).url mustBe
           controllers.individual.handoffs.routes.AlreadySignedUpController.show.url
+        verifySingleStatusCall()
       }
       "the user is already signed up with a channel of customer sign up with a non annual status" in {
         setupMockGetSubscription(testNino)(Future.successful(Right(Some(SubscriptionSuccess(testMTDITID, Some(CustomerLed))))))
@@ -67,6 +103,25 @@ class AlreadyEnrolledResolverSpec extends PlaySpec with MockSubscriptionConnecto
 
         await(TestAlreadyEnrolledResolver.resolve(testNino, testSessionData)).url mustBe
           controllers.individual.handoffs.routes.AlreadySignedUpController.show.url
+        verifySingleStatusCall()
+      }
+    }
+    "propagate failures" when {
+      "the ITSA status cannot be fetched" in {
+        val failure = new RuntimeException("status unavailable")
+        when(mockGetITSAStatusService.getITSAStatus(ArgumentMatchers.any())(ArgumentMatchers.any[HeaderCarrier]()))
+          .thenReturn(Future.failed(failure))
+
+        intercept[RuntimeException](await(TestAlreadyEnrolledResolver.resolve(testNino, testSessionData))) mustBe failure
+        verifySingleStatusCall()
+        verifyNoInteractions(mockSubscriptionConnector)
+      }
+      "the subscription cannot be fetched" in {
+        mockGetITSAStatusSuccess()(None)
+        setupMockGetSubscriptionFailure(testNino)
+
+        intercept[InternalServerException](await(TestAlreadyEnrolledResolver.resolve(testNino, testSessionData)))
+        verifySingleStatusCall()
       }
     }
   }
