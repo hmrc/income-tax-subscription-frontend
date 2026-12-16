@@ -554,6 +554,7 @@ individual.already-signed-up-exempt.next-steps.para-one              = If your c
 individual.already-signed-up-exempt.next-steps.para-one.link-text    = you must let HMRC know
 individual.already-signed-up-exempt.next-steps.para-one.link-href    = https://www.gov.uk/find-hmrc-contacts/self-assessment-general-enquiries
 individual.already-signed-up-exempt.next-steps.para-two              = You can manage your Self Assessment details and other services by signing into your HMRC online services account.
+individual.already-signed-up-exempt.next-steps.para-three            = You’ll need to sign in again using the same sign in details that you use for your Self Assessment tax return.
 
 ## Errors ##
 error.business.what-year-to-sign-up.empty                         = Select the tax year you want to sign up for

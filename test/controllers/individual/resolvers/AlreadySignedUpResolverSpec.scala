@@ -19,11 +19,12 @@ package controllers.individual.resolvers
 import common.Constants.{mtdItsaEnrolmentIdentifierKey, mtdItsaEnrolmentName}
 import controllers.ControllerSpec
 import models.common.subscription.EnrolmentKey
-import models.status.GetITSAStatus.*
+import models.status.GetITSAStatus.{NoStatus, MTDMandated, MTDVoluntary, Dormant, DigitallyExempt, MTDExempt, Annual}
 import models.status.GetITSAStatusModel
 import models.{CustomerLed, HmrcLedConfirmed, HmrcLedUnconfirmed, SessionData}
 import org.apache.pekko.util.Timeout
 import org.mockito.ArgumentMatchers
+import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.{reset, times, verify, when}
 import play.api.http.Status.SEE_OTHER
 import play.api.test.Helpers.{redirectLocation, status}
@@ -53,9 +54,7 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
     NoStatus,
     MTDMandated,
     MTDVoluntary,
-    DigitallyExempt,
-    Dormant,
-    MTDExempt
+    Dormant
   )
 
   private val testMTDITID: String = "XAIT0000000001"
@@ -67,6 +66,25 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
   }
 
   "resolve" should {
+    "Go to the already signed up exempt page" when {
+      Seq(DigitallyExempt, MTDExempt).foreach { status =>
+        s"user has $status status" in {
+          when(mockGetITSAStatusService.getITSAStatus(
+            ArgumentMatchers.eq(sessionData)
+          )(any())).thenReturn(
+            Future.successful(Some(GetITSAStatusModel(status)))
+          )
+
+          val result = resolver.resolve(sessionData, testMTDITID, None)
+
+          redirectLocation(result) mustBe Some(controllers.individual.handoffs.routes.AlreadySignedUpExemptController.show.url)
+          verify(mockGetITSAStatusService, times(1)).getITSAStatus(
+            ArgumentMatchers.eq(sessionData)
+          )(any())
+        }
+      }
+    }
+
     "Go to the already signed up page when user " +
       "has signed-up manually or has been signed-up by HMRC and confirmed income sources " +
       "and has enrolled" +
@@ -101,7 +119,7 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
       mockGetGroupIdForEnrolment(enrolmentKey)(Left(EnrolmentAlreadyAllocated(testMTDITID)))
       when(mockGetITSAStatusService.getITSAStatus(
         ArgumentMatchers.eq(sessionData)
-      )(ArgumentMatchers.any())).thenReturn(
+      )(any())).thenReturn(
         Future.successful(None)
       )
       val result = resolver.resolve(sessionData, testMTDITID, None)
@@ -116,6 +134,11 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
     "Go to the check income sources page when user " +
       "has signed-up by HMRC and not confirmed income sources" in {
       mockGetGroupIdForEnrolment(enrolmentKey)(Left(EnrolmentAlreadyAllocated(testMTDITID)))
+      when(mockGetITSAStatusService.getITSAStatus(
+        ArgumentMatchers.eq(sessionData)
+      )(any())).thenReturn(
+        Future.successful(None)
+      )
       val result = resolver.resolve(sessionData, testMTDITID, Some(HmrcLedUnconfirmed))
 
       status(result) mustBe SEE_OTHER
