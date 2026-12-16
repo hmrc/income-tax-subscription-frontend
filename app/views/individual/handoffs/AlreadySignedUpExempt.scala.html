@@ -27,7 +27,7 @@
     continueButton: ContinueButton
 )
 
-@(postAction: Call)(implicit request: Request[_], messages: Messages)
+@(isMTDEnrolled: Boolean, postAction: Call)(implicit request: Request[_], messages: Messages)
 
 @mainTemplate(title = messages("individual.already-signed-up-exempt.heading")) {
 
@@ -48,6 +48,10 @@
     </p>
 
     <p class="govuk-body">@messages("individual.already-signed-up-exempt.next-steps.para-two")</p>
+
+    @if(!isMTDEnrolled) {
+        <p class="govuk-body">@messages("individual.already-signed-up-exempt.next-steps.para-three")</p>
+    }
 
     @form(action = postAction) {
         @continueButton()

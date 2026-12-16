@@ -545,9 +545,9 @@ individual.already-signed-up-exempt.next-steps.para-one              = {0} os by
 individual.already-signed-up-exempt.next-steps.para-one.link-text    = Mae’n rhaid i chi roi gwybod i CThEF
 individual.already-signed-up-exempt.next-steps.para-one.link-href    = https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy
 individual.already-signed-up-exempt.next-steps.para-two              = Gallwch reoli’ch manylion Hunanasesiad a gwasanaethau eraill drwy fewngofnodi i’ch cyfrif gwasanaethau ar-lein CThEF.
+individual.already-signed-up-exempt.next-steps.para-three            = Bydd angen i chi fewngofnodi eto gan ddefnyddio’r un manylion mewngofnodi y gwnaethoch eu defnyddio ar gyfer eich Ffurflen Dreth Hunanasesiad.
 
 ## Errors ##
-
 error.business.what-year-to-sign-up.empty                            = Dewiswch y flwyddyn dreth yr ydych am gofrestru ar ei chyfer
 error.business.what-year-to-sign-up.invalid                          = Dewiswch y flwyddyn dreth yr ydych am gofrestru ar ei chyfer
 agent.error.business.what-year-to-sign-up.empty                 = Dewiswch y flwyddyn dreth yr ydych am gofrestru eich cleient ar ei chyfer

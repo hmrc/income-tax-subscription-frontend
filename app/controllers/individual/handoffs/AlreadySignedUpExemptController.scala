@@ -31,7 +31,7 @@ class AlreadySignedUpExemptController @Inject()(identify: IdentifierAction,
                                                (implicit mcc: MessagesControllerComponents) extends SignUpBaseController {
 
   def show: Action[AnyContent] = identify { implicit request =>
-    Ok(view(postAction = routes.AlreadySignedUpExemptController.submit))
+    Ok(view(isMTDEnrolled = request.mtditid.isDefined, postAction = routes.AlreadySignedUpExemptController.submit))
   }
 
   def submit: Action[AnyContent] = identify { implicit request =>

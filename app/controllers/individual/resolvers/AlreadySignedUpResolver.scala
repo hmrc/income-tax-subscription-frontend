@@ -19,7 +19,7 @@ package controllers.individual.resolvers
 import common.Constants.{mtdItsaEnrolmentIdentifierKey, mtdItsaEnrolmentName}
 import models.common.subscription.EnrolmentKey
 import models.status.GetITSAStatus
-import models.status.GetITSAStatus.Annual
+import models.status.GetITSAStatus.{Annual, DigitallyExempt, MTDExempt}
 import models.{Channel, HmrcLedUnconfirmed, SessionData}
 import play.api.mvc.Result
 import play.api.mvc.Results.Redirect
@@ -43,21 +43,28 @@ class AlreadySignedUpResolver @Inject()(checkEnrolmentService: CheckEnrolmentAll
 
     val enrolmentKey = EnrolmentKey(mtdItsaEnrolmentName, mtdItsaEnrolmentIdentifierKey -> mtdItId)
 
-    checkEnrolmentService.getGroupIdForEnrolment(enrolmentKey).flatMap {
-      case Right(_) =>
-        Future.successful(Redirect(controllers.individual.claimenrolment.routes.CheckIRSAEnrolmentController.show))
-      case Left(EnrolmentAlreadyAllocated(_)) =>
-        channel match {
-          case Some(HmrcLedUnconfirmed) =>
-            Future.successful(Redirect(controllers.individual.handoffs.routes.CheckIncomeSourcesController.show))
-          case _ =>
-            getITSAStatus(sessionData).map {
-              case Some(Annual) => Redirect(controllers.individual.handoffs.routes.OptedOutController.show)
-              case _ => Redirect(controllers.individual.handoffs.routes.AlreadySignedUpController.show)
+    getITSAStatus(sessionData) flatMap {
+      case Some(DigitallyExempt | MTDExempt) =>
+        Future.successful(Redirect(controllers.individual.handoffs.routes.AlreadySignedUpExemptController.show))
+      case itsaStatus =>
+        checkEnrolmentService.getGroupIdForEnrolment(enrolmentKey).flatMap {
+          case Right(_) =>
+            Future.successful(Redirect(controllers.individual.claimenrolment.routes.CheckIRSAEnrolmentController.show))
+          case Left(EnrolmentAlreadyAllocated(_)) =>
+            channel match {
+              case Some(HmrcLedUnconfirmed) =>
+                Future.successful(Redirect(controllers.individual.handoffs.routes.CheckIncomeSourcesController.show))
+              case _ =>
+                itsaStatus match {
+                  case Some(Annual) =>
+                    Future.successful(Redirect(controllers.individual.handoffs.routes.OptedOutController.show))
+                  case _ =>
+                    Future.successful(Redirect(controllers.individual.handoffs.routes.AlreadySignedUpController.show))
+                }
             }
+          case _ =>
+            throw new InternalServerException("[AlreadySignedUpResolver][resolve] - error checking if enrolment exists elsewhere")
         }
-      case _ =>
-        throw new InternalServerException("[AlreadySignedUpResolver][resolve] - error checking if enrolment exists elsewhere")
     }
   }
 
