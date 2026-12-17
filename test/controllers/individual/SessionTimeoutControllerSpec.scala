@@ -23,7 +23,7 @@ import play.api.http.Status
 import play.api.mvc.{Action, AnyContent}
 import play.api.test.Helpers.*
 import play.twirl.api.HtmlFormat
-import views.html.individual.Timeout
+import views.html.timeout.Timeout
 
 class SessionTimeoutControllerSpec extends ControllerBaseSpec {
 
@@ -33,7 +33,7 @@ class SessionTimeoutControllerSpec extends ControllerBaseSpec {
 
   private val sessionTimeoutView = mock[Timeout]
 
-  when(sessionTimeoutView()(any(), any()))
+  when(sessionTimeoutView(any())(any(), any()))
     .thenReturn(HtmlFormat.empty)
 
   object TestSessionTimeoutController extends SessionTimeoutController(sessionTimeoutView, mockMessagesControllerComponents, appConfig)
