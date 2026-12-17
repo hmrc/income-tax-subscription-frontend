@@ -27,12 +27,14 @@ class ProgressSavedViewSpec extends ViewSpec {
   private val expirationDate = "Monday, 20 October 2021"
 
   Seq(false, true).foreach { isAgent =>
-    val expected = ExpectedContent(isAgent)
+    val expected = ProgressSavedViewContent(isAgent)
 
     s"Progress saved view (isAgent = $isAgent)" must {
-      "have a title" in {
-        document(isAgent).title mustBe expected.title
-      }
+      "have the correct template" in new TemplateViewTest(
+        view =  progressSavedView(expirationDate, isAgent),
+        title = expected.title,
+        isAgent = isAgent
+      )
 
       "have a summary in the first paragraph" in {
         document(isAgent).select("p.govuk-body").get(0).text mustBe expected.summary
@@ -91,10 +93,8 @@ class ProgressSavedViewSpec extends ViewSpec {
   private def document(isAgent: Boolean): Document =
     Jsoup.parse(progressSavedView(expirationDate, isAgent)(play.api.test.FakeRequest(), implicitly).body)
 
-  private case class ExpectedContent(isAgent: Boolean) {
-    val title: String =
-      if (isAgent) "Progress saved - Sign up your clients for Making Tax Digital for Income Tax - GOV.UK"
-      else "Progress saved - Sign up for Making Tax Digital for Income Tax - GOV.UK"
+  private case class ProgressSavedViewContent(isAgent: Boolean) {
+    val title = "Progress saved"
 
     val heading = "Progress saved"
     val subheading = "What you can do next"
