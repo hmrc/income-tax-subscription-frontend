@@ -35,6 +35,10 @@ class AlreadySignedUpExemptController @Inject()(identify: IdentifierAction,
   }
 
   def submit: Action[AnyContent] = identify { implicit request =>
-    Redirect(appConfig.getVAndCUrl)
+    if (request.mtditid.isDefined) {
+      Redirect(appConfig.getVAndCUrl)
+    } else {
+      Redirect(appConfig.ggSignOutUrl(appConfig.getAccountUrl))
+    }
   }
 }

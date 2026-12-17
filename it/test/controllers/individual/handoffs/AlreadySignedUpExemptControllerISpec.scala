@@ -17,12 +17,24 @@
 package controllers.individual.handoffs
 
 import helpers.ComponentSpecBase
+import helpers.IntegrationTestConstants.{basGatewaySignIn, basGatewaySignOut}
 import helpers.servicemocks.AuthStub
 import play.api.http.Status.{OK, SEE_OTHER}
 
 class AlreadySignedUpExemptControllerISpec extends ComponentSpecBase {
 
   s"GET ${routes.AlreadySignedUpExemptController.show.url}" must {
+    "redirect to login when the user is not authorised" in {
+      AuthStub.stubUnauthorised()
+
+      val result = IncomeTaxSubscriptionFrontend.getAlreadySignedUpExempt
+
+      result must have(
+        httpStatus(SEE_OTHER),
+        redirectURI(basGatewaySignIn())
+      )
+    }
+
     "display the exempt handoff page" in {
       AuthStub.stubEnrolled()
 
@@ -36,7 +48,18 @@ class AlreadySignedUpExemptControllerISpec extends ComponentSpecBase {
   }
 
   s"POST ${routes.AlreadySignedUpExemptController.submit.url}" must {
-    "redirect to the view and change service" in {
+    "redirect to login when the user is not authorised" in {
+      AuthStub.stubUnauthorised()
+
+      val result = IncomeTaxSubscriptionFrontend.postAlreadySignedUpExempt
+
+      result must have(
+        httpStatus(SEE_OTHER),
+        redirectURI(basGatewaySignIn())
+      )
+    }
+
+    "redirect to the view and change service when the user has an MTD enrolment" in {
       AuthStub.stubEnrolled()
 
       val result = IncomeTaxSubscriptionFrontend.postAlreadySignedUpExempt
@@ -44,6 +67,17 @@ class AlreadySignedUpExemptControllerISpec extends ComponentSpecBase {
       result must have(
         httpStatus(SEE_OTHER),
         redirectURI(appConfig.getVAndCUrl)
+      )
+    }
+
+    "redirect to the tax account after signing out when the user has no MTD enrolment" in {
+      AuthStub.stubEnrolled(withMtdEnrolment = false)
+
+      val result = IncomeTaxSubscriptionFrontend.postAlreadySignedUpExempt
+
+      result must have(
+        httpStatus(SEE_OTHER),
+        redirectURI(basGatewaySignOut("http://localhost:9280/account"))
       )
     }
   }
