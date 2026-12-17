@@ -19,7 +19,7 @@ package controllers.agent.resolvers
 import common.Constants.hmrcAsAgent
 import models.requests.agent.IdentifierRequest
 import models.status.GetITSAStatus
-import models.status.GetITSAStatus.Annual
+import models.status.GetITSAStatus.{Annual, DigitallyExempt, MTDExempt}
 import models.{Channel, HmrcLedUnconfirmed, SessionData}
 import play.api.mvc.Results.Redirect
 import play.api.mvc.{AnyContent, Result}
@@ -39,12 +39,17 @@ class AlreadySignedUpResolver @Inject()(getITSAStatusService: GetITSAStatusServi
   }
 
   private def goToAlreadySignedUp(session: SessionData, channel: Option[Channel])(implicit hc: HeaderCarrier): Future[Result] =
-    channel match {
-      case Some(HmrcLedUnconfirmed) => Future.successful(Redirect(controllers.agent.handoffs.routes.CheckClientIncomeSourcesController.show))
-      case _ =>
-        getITSAStatus(session).map {
-          case Some(Annual) => Redirect(controllers.agent.handoffs.routes.OptedOutController.show)
-          case _ => Redirect(controllers.agent.matching.routes.ClientAlreadySubscribedController.show)
+    getITSAStatus(session).map {
+      case Some(DigitallyExempt | MTDExempt) =>
+        Redirect(controllers.agent.eligibility.routes.CannotTakePartController.show)
+      case itsaStatus =>
+        channel match {
+          case Some(HmrcLedUnconfirmed) => Redirect(controllers.agent.handoffs.routes.CheckClientIncomeSourcesController.show)
+          case _ =>
+            itsaStatus match {
+              case Some(Annual) => Redirect(controllers.agent.handoffs.routes.OptedOutController.show)
+              case _ => Redirect(controllers.agent.matching.routes.ClientAlreadySubscribedController.show)
+            }
         }
     }
 
