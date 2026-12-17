@@ -1212,6 +1212,14 @@ agent.digitally-exempt.para1                                            = If you
 agent.digitally-exempt.para1.link-text                                  = you or your client must let HMRC know
 agent.digitally-exempt.para1.link-href                                  = https://www.gov.uk/guidance/apply-for-an-exemption-from-making-tax-digital-for-income-tax
 
+## Already Signed Up Exempt Page ##
+agent.already-signed-up-exempt.heading                                  = Your client is exempt from Making Tax Digital for Income Tax
+agent.already-signed-up-exempt.para                                     = This means you do not have to use it unless your client’s circumstances change.
+agent.already-signed-up-exempt.para-one                                 = If your client’s circumstances change, {0}.
+agent.already-signed-up-exempt.para-one.link-text                       = you or your client must let HMRC know
+agent.already-signed-up-exempt.para-one.link-href                       = https://www.gov.uk/find-hmrc-contacts/self-assessment-general-enquiries
+
+
 individual.opted-out.title                                              = Manage your reporting obligations
 individual.opted-out.heading                                            = Manage your reporting obligations
 individual.opted-out.p1                                                 = If you want to use Making Tax Digital for Income Tax, you need to change your reporting obligations.

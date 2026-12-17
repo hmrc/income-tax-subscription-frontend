@@ -66,7 +66,7 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
   }
 
   "resolve" should {
-    "redirect to Cannot take part when the client is exempt, regardless of channel" in {
+    "redirect to Already signed up exempt when the client is exempt, regardless of channel" in {
       val channels = Seq[Option[Channel]](Some(CustomerLed), Some(HmrcLedConfirmed), Some(HmrcLedUnconfirmed), None)
       channels.foreach { channel =>
         Seq(DigitallyExempt, MTDExempt).foreach { itsaStatus =>
@@ -81,7 +81,7 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
           val result = resolver.resolve(sessionData, channel)
 
           status(result) mustBe SEE_OTHER
-          redirectLocation(result) mustBe Some(controllers.agent.eligibility.routes.CannotTakePartController.show.url)
+          redirectLocation(result) mustBe Some(controllers.agent.handoffs.routes.AlreadySignedUpExemptController.show.url)
           session(result).get(hmrcAsAgent) mustBe Some("true")
 
           verify(mockGetITSAStatusService, times(1)).getITSAStatus(

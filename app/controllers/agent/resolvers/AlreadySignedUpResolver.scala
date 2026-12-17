@@ -41,7 +41,7 @@ class AlreadySignedUpResolver @Inject()(getITSAStatusService: GetITSAStatusServi
   private def goToAlreadySignedUp(session: SessionData, channel: Option[Channel])(implicit hc: HeaderCarrier): Future[Result] =
     getITSAStatus(session).map {
       case Some(DigitallyExempt | MTDExempt) =>
-        Redirect(controllers.agent.eligibility.routes.CannotTakePartController.show)
+        Redirect(controllers.agent.handoffs.routes.AlreadySignedUpExemptController.show)
       case itsaStatus =>
         channel match {
           case Some(HmrcLedUnconfirmed) => Redirect(controllers.agent.handoffs.routes.CheckClientIncomeSourcesController.show)
