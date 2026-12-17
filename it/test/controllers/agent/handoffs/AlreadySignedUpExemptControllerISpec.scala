@@ -58,14 +58,14 @@ class AlreadySignedUpExemptControllerISpec extends ComponentSpecBase {
   }
 
   s"POST ${routes.AlreadySignedUpExemptController.submit.url}" must {
-    "redirect to the View and Change service" in {
+    "redirect to the Agent Services Account home page" in {
       AuthStub.stubAuthSuccess()
 
       val result = IncomeTaxSubscriptionFrontend.post(path)(Map.empty)
 
       result must have(
         httpStatus(SEE_OTHER),
-        redirectURI(appConfig.getVAndCUrl)
+        redirectURI(appConfig.agentServicesAccountHomeUrl)
       )
     }
 

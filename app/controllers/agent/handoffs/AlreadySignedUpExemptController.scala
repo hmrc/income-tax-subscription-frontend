@@ -34,6 +34,6 @@ class AlreadySignedUpExemptController @Inject()(identify: IdentifierAction,
   }
 
   def submit: Action[AnyContent] = identify { implicit request =>
-    Redirect(appConfig.getVAndCUrl)
+    Redirect(appConfig.agentServicesAccountHomeUrl)
   }
 }

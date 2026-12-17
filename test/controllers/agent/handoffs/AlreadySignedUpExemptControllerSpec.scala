@@ -50,11 +50,11 @@ class AlreadySignedUpExemptControllerSpec extends AgentControllerBaseSpec with M
   }
 
   "submit" should {
-    "redirect to View and Change" in {
+    "redirect to the Agent Services Account home page" in {
       val result = controller.submit(subscriptionRequest)
 
       status(result) mustBe SEE_OTHER
-      redirectLocation(result) mustBe Some(appConfig.getVAndCUrl)
+      redirectLocation(result) mustBe Some(appConfig.agentServicesAccountHomeUrl)
     }
   }
 }
