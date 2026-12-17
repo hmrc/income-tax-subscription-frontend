@@ -18,7 +18,7 @@ package views.individual.tasklist
 
 import org.jsoup.Jsoup
 import utilities.ViewSpec
-import views.html.individual.tasklist.ProgressSaved
+import views.html.tasklist.ProgressSaved
 
 class ProgressSavedViewSpec extends ViewSpec {
 
@@ -65,7 +65,7 @@ class ProgressSavedViewSpec extends ViewSpec {
     }
   }
 
-  private def page(expirationDate: String) = progressSavedView(expirationDate)
+  private def page(expirationDate: String) = progressSavedView(expirationDate, isAgent = false)
 
   private def document(expirationDate: String = "Monday, 20 October 2021") = Jsoup.parse(page(expirationDate).body)
 }

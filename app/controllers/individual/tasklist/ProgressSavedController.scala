@@ -16,18 +16,16 @@
 
 package controllers.individual.tasklist
 
-import controllers.SignUpBaseController
 import controllers.individual.actions.{IdentifierAction, SignUpJourneyRefiner}
 import models.audits.SaveAndComebackAuditing
-import models.audits.SaveAndComebackAuditing.SaveAndComeBackAuditModel
+import controllers.tasklist.ProgressSavedBaseController
 import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
-import services.*
-import uk.gov.hmrc.http.{HeaderCarrier, InternalServerException}
-import utilities.{AccountingPeriodUtil, CacheExpiryDateProvider, CurrentDateProvider}
-import views.html.individual.tasklist.ProgressSaved
+import services.{AuditingService, SubscriptionDetailsService}
+import utilities.{CacheExpiryDateProvider, CurrentDateProvider}
+import views.html.tasklist.ProgressSaved
 
 import javax.inject.{Inject, Singleton}
-import scala.concurrent.{ExecutionContext, Future}
+import scala.concurrent.ExecutionContext
 
 @Singleton
 class ProgressSavedController @Inject()(progressSavedView: ProgressSaved,
@@ -38,44 +36,18 @@ class ProgressSavedController @Inject()(progressSavedView: ProgressSaved,
                                         identify: IdentifierAction,
                                         refine: SignUpJourneyRefiner)
                                        (implicit ec: ExecutionContext,
-                                        mcc: MessagesControllerComponents) extends SignUpBaseController {
+                                        mcc: MessagesControllerComponents)
+  extends ProgressSavedBaseController(auditingService, cacheExpiryDateProvider, currentDateProvider, subscriptionDetailsService) {
 
   def show(location: Option[String] = None): Action[AnyContent] = (identify andThen refine).async { implicit request =>
-    subscriptionDetailsService.fetchLastUpdatedTimestamp(request.reference) flatMap {
-      case Some(timestamp) =>
-        location.fold(
-          Future.successful(Ok(progressSavedView(cacheExpiryDateProvider.expiryDateOf(timestamp.dateTime))))
-        )(location => {
-          for {
-            saveAndComebackAuditData <- retrieveAuditData(request.request.utr, request.reference, request.nino, location)
-            _ <- auditingService.audit(saveAndComebackAuditData)
-          } yield {
-            Ok(progressSavedView(cacheExpiryDateProvider.expiryDateOf(timestamp.dateTime)))
-          }
-        })
-      case None => throw new InternalServerException("[ProgressSavedController][show] - The last updated timestamp cannot be retrieved")
-    }
-  }
-
-  private def retrieveAuditData(utr: Option[String], reference: String, nino: String, location: String)(implicit hc: HeaderCarrier): Future[SaveAndComeBackAuditModel] = {
-
-    for {
-      businesses <- subscriptionDetailsService.fetchAllSelfEmployments(reference)
-      property <- subscriptionDetailsService.fetchProperty(reference)
-      overseasProperty <- subscriptionDetailsService.fetchOverseasProperty(reference)
-      selectedTaxYear <- subscriptionDetailsService.fetchSelectedTaxYear(reference)
-    } yield {
-      SaveAndComeBackAuditModel(
-        userType = SaveAndComebackAuditing.individualUserType,
-        utr = utr.getOrElse(""),
-        nino = nino,
-        saveAndRetrieveLocation = location,
-        currentTaxYear = AccountingPeriodUtil.getTaxEndYear(currentDateProvider.getCurrentDate),
-        selectedTaxYear = selectedTaxYear,
-        selfEmployments = businesses,
-        maybePropertyModel = property,
-        maybeOverseasPropertyModel = overseasProperty
-      )
-    }
+    showProgressSaved(
+      reference = request.reference,
+      location = location,
+      userType = SaveAndComebackAuditing.individualUserType,
+      utr = request.request.utr.getOrElse(""),
+      nino = request.nino,
+      maybeAgentReferenceNumber = None,
+      render = expiryDate => Ok(progressSavedView(expiryDate, isAgent = false))
+    )
   }
 }

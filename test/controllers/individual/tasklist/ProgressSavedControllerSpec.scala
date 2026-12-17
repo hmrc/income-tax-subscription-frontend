@@ -34,7 +34,7 @@ import play.api.test.Helpers.{HTML, await, charset, contentType, defaultAwaitTim
 import play.twirl.api.HtmlFormat
 import services.mocks.*
 import utilities.{CacheExpiryDateProvider, CurrentDateProvider}
-import views.html.individual.tasklist.ProgressSaved
+import views.html.tasklist.ProgressSaved
 
 import java.time.{LocalDate, LocalDateTime}
 import scala.concurrent.Future
@@ -97,7 +97,7 @@ class ProgressSavedControllerSpec extends ControllerBaseSpec
         contentType(result) mustBe Some(HTML)
         charset(result) mustBe Some(Codec.utf_8.charset)
 
-        verify(mockedView).apply(meq("Monday, 20 October 2021"))(any(), any())
+        verify(mockedView).apply(meq("Monday, 20 October 2021"), meq(false))(any(), any())
       }
 
       "the location parameter is provided" in withController { (controller, mockedView) =>
@@ -115,7 +115,7 @@ class ProgressSavedControllerSpec extends ControllerBaseSpec
         contentType(result) mustBe Some(HTML)
         charset(result) mustBe Some(Codec.utf_8.charset)
 
-        verify(mockedView).apply(meq("Monday, 20 October 2021"))(any(), any())
+        verify(mockedView).apply(meq("Monday, 20 October 2021"), meq(false))(any(), any())
 
         verifyAudit(SaveAndComeBackAuditModel(
           userType = SaveAndComebackAuditing.individualUserType,
@@ -143,7 +143,7 @@ class ProgressSavedControllerSpec extends ControllerBaseSpec
   private def withController(testCode: (ProgressSavedController, ProgressSaved) => Any): Unit = {
     val progressSavedView = mock[ProgressSaved]
 
-    when(progressSavedView(meq("Monday, 20 October 2021"))(any(), any()))
+    when(progressSavedView(meq("Monday, 20 October 2021"), meq(false))(any(), any()))
       .thenReturn(HtmlFormat.empty)
 
     val cacheExpiryDateProvider = mock[CacheExpiryDateProvider]

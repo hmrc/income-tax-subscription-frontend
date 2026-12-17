@@ -1,0 +1,76 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import views.html.templates.{AgentMainTemplate, PrincipalMainTemplate}
+@import views.html.helpers.UnorderedList
+
+@this(
+    principalMainTemplate: PrincipalMainTemplate,
+    agentMainTemplate: AgentMainTemplate,
+    ul: UnorderedList
+)
+
+@(expirationDate: String, isAgent: Boolean)(implicit request: Request[_], messages: Messages)
+
+@messagePrefix = @{ if (isAgent) "agent.business.progress-saved" else "business.progress-saved" }
+@title = @{ messages(s"$messagePrefix.title") }
+
+@content = {
+  <h1 class="govuk-heading-l">@title</h1>
+
+  <p class="govuk-body">@messages(s"$messagePrefix.content.summary", expirationDate)</p>
+
+  <h2 class="govuk-heading-m">@messages(s"$messagePrefix.content.subheading")</h2>
+
+  @if(isAgent) {
+    @ul(
+      leadIn = messages(s"$messagePrefix.content.paragraph1"),
+      Seq(
+        HtmlContent(continueSignUpLink()),
+        HtmlContent(signUpAnotherClient())
+      )
+    )
+
+    <p class="govuk-body">@Html(messages(s"$messagePrefix.content.paragraph2"))</p>
+  } else {
+    <p class="govuk-body">@messages(s"$messagePrefix.content.paragraph1")</p>
+
+    <p class="govuk-body">
+      @Html(messages(
+        s"$messagePrefix.content.paragraph2",
+        controllers.individual.tasklist.addbusiness.routes.YourIncomeSourceToSignUpController.show.url
+      ))
+    </p>
+  }
+}
+
+@if(isAgent) {
+  @agentMainTemplate(title = title)(content)
+} else {
+  @principalMainTemplate(title = title)(content)
+}
+
+@continueSignUpLink() = {
+  <a href="@controllers.agent.tasklist.addbusiness.routes.YourIncomeSourceToSignUpController.show.url" class="govuk-link sign-up-link">
+    @messages("agent.business.progress-saved.content.sign-up-link")
+  </a>
+}
+
+@signUpAnotherClient() = {
+  <a href="@controllers.agent.routes.AddAnotherClientController.addAnother().url" class="govuk-link sign-out-link">
+    @messages("agent.business.progress-saved.content.sign-up-another-client-link")
+  </a>
+}
