@@ -24,7 +24,7 @@ import play.api.mvc.{Action, AnyContent}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.HtmlFormat
-import views.html.agent.Timeout
+import views.html.timeout.Timeout
 
 class SessionTimeoutControllerSpec extends AgentControllerBaseSpec {
 
@@ -34,7 +34,7 @@ class SessionTimeoutControllerSpec extends AgentControllerBaseSpec {
 
   private val agentTimeoutView = mock[Timeout]
 
-  when(agentTimeoutView()(any(), any()))
+  when(agentTimeoutView(any())(any(), any()))
     .thenReturn(HtmlFormat.empty)
 
   object TestSessionTimeoutController extends SessionTimeoutController(agentTimeoutView, mockMessagesControllerComponents, appConfig)

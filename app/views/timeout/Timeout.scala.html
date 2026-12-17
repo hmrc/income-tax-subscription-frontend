@@ -1,5 +1,5 @@
 @*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -14,23 +14,29 @@
  * limitations under the License.
  *@
 
-@import config.AppConfig
-@import views.html.templates.AgentMainTemplate
+@import views.html.templates.{AgentMainTemplate, PrincipalMainTemplate}
 @import views.html.helpers.SignInButton
 
 @this(
+    principalMainTemplate: PrincipalMainTemplate,
     agentMainTemplate: AgentMainTemplate,
     signInButton: SignInButton
 )
 
-@()(implicit request: Request[_], messages: Messages)
+@(isAgent: Boolean)(implicit request: Request[_], messages: Messages)
 
-@agentMainTemplate(title = messages("timeout.title"), showSignOutLink = false, hasBackLink = false) {
+@mainTemplate(title: String)(content: Html) = @{
+    if(isAgent) {
+        agentMainTemplate(title = title, showSignOutLink = false, hasBackLink = false)(content)
+    } else {
+        principalMainTemplate(title = title, showSignOutLink = false, hasBackLink = false)(content)
+    }
+}
 
+@mainTemplate(title = messages("timeout.title")) {
     <h1 class="govuk-heading-l">@messages("timeout.title")</h1>
 
     <p class="govuk-body">@Html(messages("timeout.paragraph"))</p>
 
-    @signInButton(isIndividual = false)
-
+    @signInButton(isIndividual = !isAgent)
 }

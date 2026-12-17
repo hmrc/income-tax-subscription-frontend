@@ -14,31 +14,39 @@
  * limitations under the License.
  */
 
-package views.individual
+package views
 
 import messagelookup.individual.MessageLookup
 import messagelookup.individual.MessageLookup.Timeout as messages
 import play.api.test.FakeRequest
 import utilities.ViewSpec
-import views.html.individual.Timeout
+import views.html.timeout.Timeout
 
 class SessionTimeoutViewSpec extends ViewSpec {
 
   private val timeoutView = app.injector.instanceOf[Timeout]
 
-  private lazy val page = timeoutView()(FakeRequest(), implicitly)
+  private def page(isAgent: Boolean) = timeoutView(isAgent)(FakeRequest(), implicitly)
 
-  "The Session timeout view" should {
+  private val userTypes = Seq(
+    ("individual", false, controllers.individual.matching.routes.HomeController.index.url),
+    ("agent", true, controllers.agent.matching.routes.HomeController.index.url)
+  )
 
-    val testPage = TestView(
-      name = "Session timeout view",
-      title = messages.title,
-      heading = messages.heading,
-      page = page,
-      showSignOutInBanner = false)
+  userTypes.foreach { case (userTypeString, isAgent, homeUrl) =>
+    s"The $userTypeString session timeout view" should {
+      val testPage = TestView(
+        name = "Session timeout view",
+        title = messages.title,
+        heading = messages.heading,
+        page = page(isAgent),
+        isAgent = isAgent,
+        showSignOutInBanner = false
+      )
 
-    testPage.mustHavePara(messages.paragraph)
-    testPage.mustHaveSignInButton(MessageLookup.Base.signIn, controllers.individual.matching.routes.HomeController.index.url)
+      testPage.mustHavePara(messages.paragraph)
+      testPage.mustHaveSignInButton(MessageLookup.Base.signIn, homeUrl)
+    }
   }
 
 }
