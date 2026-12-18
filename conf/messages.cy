@@ -1189,6 +1189,14 @@ agent.digitally-exempt.para1                                            = Os byd
 agent.digitally-exempt.para1.link-text                                  = mae`n rhaid i chi neu eich cleient roi gwybod i CThEF
 agent.digitally-exempt.para1.link-href                                  = https://www.gov.uk/guidance/apply-for-an-exemption-from-making-tax-digital-for-income-tax.cy
 
+## Already Signed Up Exempt Page ##
+agent.already-signed-up-exempt.heading                                  = Mae eich cleient yn esempt rhag defnyddio Troi Treth yn Ddigidol ar gyfer Treth Incwm
+agent.already-signed-up-exempt.para                                     = Nid oes angen i chi ei ddefnyddio oni bai bod amgylchiadau eich cleient yn newid.
+agent.already-signed-up-exempt.para-one                                 = Os bydd ei amgylchiadau’n newid, {0}.
+agent.already-signed-up-exempt.para-one.link-text                       = mae’n rhaid i chi neu’ch cleient roi gwybod i CThEF
+agent.already-signed-up-exempt.para-one.link-href                       = https://www.gov.uk/find-hmrc-contacts/treth-incwm-hunanasesiad-a-mwy
+
+
 individual.opted-out.title                                              = Rheoli eich ymrwymiadau o ran adrodd
 individual.opted-out.heading                                            = Rheoli eich ymrwymiadau o ran adrodd
 individual.opted-out.p1                                                 = Mae`n rhaid i chi newid eich ymrwymiadau o ran adrodd os ydych am ddefnyddio Troi Treth yn Ddigidol ar gyfer Treth Incwm.

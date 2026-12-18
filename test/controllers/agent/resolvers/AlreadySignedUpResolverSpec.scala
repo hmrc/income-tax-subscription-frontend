@@ -17,7 +17,6 @@
 package controllers.agent.resolvers
 
 import common.Constants.hmrcAsAgent
-import connectors.mocks.MockSessionDataConnector
 import controllers.ControllerSpec
 import models.*
 import models.requests.agent.IdentifierRequest
@@ -58,9 +57,7 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
     NoStatus,
     MTDMandated,
     MTDVoluntary,
-    DigitallyExempt,
-    Dormant,
-    MTDExempt
+    Dormant
   )
 
   override def beforeEach(): Unit = {
@@ -69,6 +66,31 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
   }
 
   "resolve" should {
+    "redirect to Already signed up exempt when the client is exempt, regardless of channel" in {
+      val channels = Seq[Option[Channel]](Some(CustomerLed), Some(HmrcLedConfirmed), Some(HmrcLedUnconfirmed), None)
+      channels.foreach { channel =>
+        Seq(DigitallyExempt, MTDExempt).foreach { itsaStatus =>
+          reset(mockGetITSAStatusService)
+
+          when(mockGetITSAStatusService.getITSAStatus(
+            ArgumentMatchers.eq(sessionData)
+          )(ArgumentMatchers.any())).thenReturn(
+            Future.successful(Some(GetITSAStatusModel(itsaStatus)))
+          )
+
+          val result = resolver.resolve(sessionData, channel)
+
+          status(result) mustBe SEE_OTHER
+          redirectLocation(result) mustBe Some(controllers.agent.handoffs.routes.AlreadySignedUpExemptController.show.url)
+          session(result).get(hmrcAsAgent) mustBe Some("true")
+
+          verify(mockGetITSAStatusService, times(1)).getITSAStatus(
+            ArgumentMatchers.eq(sessionData)
+          )(ArgumentMatchers.any())
+        }
+      }
+    }
+
     "redirect to Client already signed up (HOA06C) when client is not opted out and OptBackIn feature switch is enabled" in {
       val channels = Seq[Option[Channel]](Some(CustomerLed), Some(HmrcLedConfirmed), None)
       channels.foreach { channel =>
@@ -112,12 +134,18 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
       )(ArgumentMatchers.any())
     }
 
-    "throw an exception for Client migrated by HMRC (HOA06A) when channel is unconfirmed" in {
-      val channels = Seq[Option[Channel]](Some(HmrcLedUnconfirmed))
-      channels.foreach { channel =>
+    "redirect to Check client income sources (HOA06A) when channel is unconfirmed and the client is not exempt" in {
+      val itsaStatuses = notOptedOut.map(Some(_)) ++ Seq(Some(Annual), None)
+      itsaStatuses.foreach { itsaStatus =>
         reset(mockGetITSAStatusService)
 
-        val result = resolver.resolve(sessionData, channel)
+        when(mockGetITSAStatusService.getITSAStatus(
+          ArgumentMatchers.eq(sessionData)
+        )(ArgumentMatchers.any())).thenReturn(
+          Future.successful(itsaStatus.map(GetITSAStatusModel(_)))
+        )
+
+        val result = resolver.resolve(sessionData, Some(HmrcLedUnconfirmed))
 
         status(result) mustBe SEE_OTHER
         redirectLocation(result) mustBe Some(
@@ -125,7 +153,7 @@ class AlreadySignedUpResolverSpec extends ControllerSpec
         )
         session(result).get(hmrcAsAgent) mustBe Some("true")
 
-        verify(mockGetITSAStatusService, times(0)).getITSAStatus(
+        verify(mockGetITSAStatusService, times(1)).getITSAStatus(
           ArgumentMatchers.eq(sessionData)
         )(ArgumentMatchers.any())
       }

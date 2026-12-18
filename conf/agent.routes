@@ -152,3 +152,7 @@ GET         /hand-offs/view-and-change                           controllers.age
 # Loading Spinner
 GET         /confirming-please-wait                              controllers.agent.LoadingSpinnerController.show
 GET         /confirming-please-wait/query                        controllers.agent.LoadingSpinnerController.query
+
+# Already Signed Up Exempt
+GET         /hand-offs/already-signed-up-exempt                   controllers.agent.handoffs.AlreadySignedUpExemptController.show
+POST        /hand-offs/already-signed-up-exempt                   controllers.agent.handoffs.AlreadySignedUpExemptController.submit
