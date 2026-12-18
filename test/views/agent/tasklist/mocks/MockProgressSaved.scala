@@ -21,7 +21,7 @@ import org.mockito.Mockito.{reset, when}
 import org.scalatest.{BeforeAndAfterEach, Suite}
 import org.scalatestplus.mockito.MockitoSugar
 import play.twirl.api.HtmlFormat
-import views.html.agent.tasklist.ProgressSaved
+import views.html.tasklist.ProgressSaved
 
 trait MockProgressSaved extends MockitoSugar with BeforeAndAfterEach {
   suite: Suite =>
@@ -35,7 +35,8 @@ trait MockProgressSaved extends MockitoSugar with BeforeAndAfterEach {
 
   def mockProgressSaved(expirationDate: String): Unit = {
     when(mockView(
-      expirationDate = ArgumentMatchers.eq(expirationDate)
+      expirationDate = ArgumentMatchers.eq(expirationDate),
+      isAgent = ArgumentMatchers.eq(true)
     )(ArgumentMatchers.any(), ArgumentMatchers.any())) thenReturn HtmlFormat.empty
   }
 
