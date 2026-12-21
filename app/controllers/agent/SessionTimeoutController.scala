@@ -17,25 +17,18 @@
 package controllers.agent
 
 import config.AppConfig
+import controllers.SessionTimeoutBaseController
 import play.api.mvc.*
-import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
-import views.html.agent.Timeout
+import views.html.timeout.Timeout
 
 import javax.inject.{Inject, Singleton}
 
 @Singleton
-class SessionTimeoutController @Inject()(val agentTimeout: Timeout, mcc: MessagesControllerComponents, appConfig: AppConfig) extends FrontendController(mcc) {
-
-  val show: Action[AnyContent] = Action { implicit request =>
-    Ok(agentTimeout())
-  }
-
-  val keepAlive: Action[AnyContent] = Action { implicit request =>
-    Ok.withSession(request.session)
-  }
-
-  val timeout: Action[AnyContent] = Action {
-    appConfig.redirectToLogin(controllers.agent.matching.routes.HomeController.home.url)
-  }
-
-}
+class SessionTimeoutController @Inject()(timeoutView: Timeout, mcc: MessagesControllerComponents, appConfig: AppConfig)
+  extends SessionTimeoutBaseController(
+    timeoutView,
+    mcc,
+    appConfig,
+    isAgent = true,
+    controllers.agent.matching.routes.HomeController.home.url
+  )
