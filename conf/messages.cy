@@ -647,9 +647,13 @@ affinity-group-error.line2                                      = I gofrestru ar
 affinity-group-error.agent.line1                                = I gofrestru ar gyfer hysbysu chwarterol gyda’r manylion mewngofnodi hyn, rhaid i chi <a class="govuk-link" id="agent-service" href="{0}">ddefnyddio ein gwasanaeth asiant</a>.
 
 ## ADD MTDIT Overview
-mtdit-overview.heading                                          = Ychwanegu Troi Treth yn Ddigidol ar gyfer Treth Incwm at eich {0}
-mtdit-overview.para-one                                         = Gallwch nawr ychwanegu Troi Treth yn Ddigidol ar gyfer Treth Incwm at eich {0} a’i reoli gyda’ch trethi eraill.
-mtdit-overview.para-two                                         = Mae’n bosibl y bydd gofyn i chi roi rhagor o dystiolaeth i brofi pwy ydych.
+mtdit-overview.heading                                          = Ychwanegwch Hunanasesiad a’r cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm at eich {0}
+mtdit-overview.para-one                                         = Gallwch nawr ychwanegu Hunanasesiad a’r cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm at eich {0} a’u rheoli gyda’ch trethi eraill.
+mtdit-overview.para-two                                         = Os ydych wedi mewngofnodi er mwyn defnyddio’r cynllun Troi Treth yn Ddigidol ar gyfer Treth Incwm, byddwch chi’n gweld y gwasanaeth hwn. Os nad ydych wedi cofrestru, bydd gennych fynediad at eich Hunanasesiad.
+mtdit-overview.para-three                                       = Mae’n bosibl y bydd gofyn i chi roi rhagor o dystiolaeth i brofi pwy ydych.
+mtdit-overview.legacy.heading                                   = Ychwanegu Troi Treth yn Ddigidol ar gyfer Treth Incwm at eich {0}
+mtdit-overview.legacy.para-one                                  = Gallwch nawr ychwanegu Troi Treth yn Ddigidol ar gyfer Treth Incwm at eich {0} a’i reoli gyda’ch trethi eraill.
+mtdit-overview.legacy.para-two                                  = Mae’n bosibl y bydd gofyn i chi roi rhagor o dystiolaeth i brofi pwy ydych.
 mtdit-overview.origin.bta                                       = cyfrif treth busnes
 mtdit-overview.origin.pta                                       = cyfrif treth personol
 mtdit-overview.origin.sign-up                                   = cyfrif gwasanaethau ar-lein
