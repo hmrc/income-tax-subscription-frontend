@@ -16,6 +16,7 @@
 
 package views.individual.claimenrolment
 
+import config.featureswitch.FeatureSwitch.NewClaimEnrolmentContent
 import models.individual.claimenrolment.ClaimEnrolmentOrigin
 import models.individual.claimenrolment.ClaimEnrolmentOrigin.{ClaimEnrolmentBTA, ClaimEnrolmentPTA, ClaimEnrolmentSignUp}
 import org.jsoup.Jsoup
@@ -25,6 +26,16 @@ import utilities.ViewSpec
 import views.html.individual.claimenrolment.AddMTDITOverview
 
 class AddMTDITOverviewSpec extends ViewSpec {
+
+  override def beforeEach(): Unit = {
+    super.beforeEach()
+    enable(NewClaimEnrolmentContent)
+  }
+
+  override def afterEach(): Unit = {
+    disable(NewClaimEnrolmentContent)
+    super.afterEach()
+  }
 
   val addMTDITOverview: AddMTDITOverview = app.injector.instanceOf[AddMTDITOverview]
 
@@ -53,6 +64,19 @@ class AddMTDITOverviewSpec extends ViewSpec {
 
       "have a secondary paragraph" in {
         mainContent.getNthParagraph(2).text mustBe AddMTDITOverviewMessages.paraTwo
+      }
+
+      "have a third paragraph" in {
+        mainContent.getNthParagraph(3).text mustBe AddMTDITOverviewMessages.paraThree
+      }
+
+      "use the legacy content when the switch is disabled" in {
+        disable(NewClaimEnrolmentContent)
+        val legacyContent = document(ClaimEnrolmentBTA).mainContent
+
+        legacyContent.getH1Element.text mustBe AddMTDITOverviewMessages.legacyHeading(AddMTDITOverviewMessages.Origins.bta)
+        legacyContent.getNthParagraph(1).text mustBe AddMTDITOverviewMessages.legacyParaOne(AddMTDITOverviewMessages.Origins.bta)
+        legacyContent.getNthParagraph(2).text mustBe AddMTDITOverviewMessages.legacyParaTwo
       }
 
       "have a form" which {
@@ -89,6 +113,10 @@ class AddMTDITOverviewSpec extends ViewSpec {
         mainContent.getNthParagraph(2).text mustBe AddMTDITOverviewMessages.paraTwo
       }
 
+      "have a third paragraph" in {
+        mainContent.getNthParagraph(3).text mustBe AddMTDITOverviewMessages.paraThree
+      }
+
       "have a form" which {
         def form: Element = mainContent.getForm
 
@@ -123,6 +151,10 @@ class AddMTDITOverviewSpec extends ViewSpec {
         mainContent.getNthParagraph(2).text mustBe AddMTDITOverviewMessages.paraTwo
       }
 
+      "have a third paragraph" in {
+        mainContent.getNthParagraph(3).text mustBe AddMTDITOverviewMessages.paraThree
+      }
+
       "have a form" which {
         def form: Element = mainContent.getForm
 
@@ -138,11 +170,15 @@ class AddMTDITOverviewSpec extends ViewSpec {
   }
 
   object AddMTDITOverviewMessages {
-    def heading(origin: String): String = s"Add Making Tax Digital for Income Tax to your $origin"
+    def heading(origin: String): String = s"Add Self Assessment and Making Tax Digital for Income Tax to your $origin"
 
-    def paraOne(origin: String) = s"You can now add Making Tax Digital for Income Tax to your $origin and manage it with other taxes."
+    def paraOne(origin: String) = s"You can now add Self Assessment and Making Tax Digital for Income Tax to your $origin and manage it with other taxes."
 
-    val paraTwo = "You may be asked to provide further proof of your identity."
+    val paraTwo = "If you’re signed in to use Making Tax Digital for Income Tax, you’ll see this service. If you’re not signed up, you’ll have access to your Self Assessment."
+    val paraThree = "You may be asked to provide further proof of your identity."
+    def legacyHeading(origin: String): String = s"Add Making Tax Digital for Income Tax to your $origin"
+    def legacyParaOne(origin: String): String = s"You can now add Making Tax Digital for Income Tax to your $origin and manage it with other taxes."
+    val legacyParaTwo = "You may be asked to provide further proof of your identity."
     val continue: String = "Continue"
 
     object Origins {

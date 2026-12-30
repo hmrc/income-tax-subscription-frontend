@@ -19,28 +19,45 @@
 @import views.html.helpers.ContinueButton
 @import views.html.templates.PrincipalMainTemplate
 @import views.html.templates.FormWithCSRFAndNoAutoComplete
+@import config.featureswitch.FeatureSwitch.NewClaimEnrolmentContent
+@import config.featureswitch.FeatureSwitching
 
 @this(
     mainTemplate: PrincipalMainTemplate,
     form: FormWithCSRFAndNoAutoComplete,
-    continueButton: ContinueButton
+    continueButton: ContinueButton,
+    featureSwitching: FeatureSwitching
 )
 
 @(postAction: Call, origin: ClaimEnrolmentOrigin)(implicit request: Request[_], messages: Messages)
+
+@newClaimEnrolmentContent: Boolean = @{
+    featureSwitching.isEnabled(NewClaimEnrolmentContent)
+}
 
 @originMessage: String = @{
     messages(s"mtdit-overview.origin.${origin.key}")
 }
 
 @mainTemplate(
-    title = messages("mtdit-overview.heading", originMessage)
+    title = if (newClaimEnrolmentContent) messages("mtdit-overview.heading", originMessage) else messages("mtdit-overview.legacy.heading", originMessage)
 ) {
 
-    <h1 class="govuk-heading-l">@messages("mtdit-overview.heading", originMessage)</h1>
+    @if(newClaimEnrolmentContent) {
+        <h1 class="govuk-heading-l">@messages("mtdit-overview.heading", originMessage)</h1>
 
-    <p class="govuk-body">@messages("mtdit-overview.para-one", originMessage)</p>
+        <p class="govuk-body">@messages("mtdit-overview.para-one", originMessage)</p>
 
-    <p class="govuk-body">@messages("mtdit-overview.para-two")</p>
+        <p class="govuk-body">@messages("mtdit-overview.para-two")</p>
+
+        <p class="govuk-body">@messages("mtdit-overview.para-three")</p>
+    } else {
+        <h1 class="govuk-heading-l">@messages("mtdit-overview.legacy.heading", originMessage)</h1>
+
+        <p class="govuk-body">@messages("mtdit-overview.legacy.para-one", originMessage)</p>
+
+        <p class="govuk-body">@messages("mtdit-overview.legacy.para-two")</p>
+    }
 
     @form(action = postAction){
         @continueButton()

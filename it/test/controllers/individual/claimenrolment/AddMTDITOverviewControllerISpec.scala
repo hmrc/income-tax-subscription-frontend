@@ -18,6 +18,7 @@ package controllers.individual.claimenrolment
 
 import _root_.common.Constants.ITSASessionKeys
 import common.Constants.ITSASessionKeys.JourneyStateKey
+import config.featureswitch.FeatureSwitch.NewClaimEnrolmentContent
 import connectors.stubs.SessionDataConnectorStub
 import connectors.stubs.SessionDataConnectorStub.stubSaveJourneyState
 import helpers.IntegrationTestConstants.{IndividualURI, basGatewaySignIn}
@@ -32,6 +33,11 @@ import play.api.libs.json.JsString
 class AddMTDITOverviewControllerISpec extends ComponentSpecBase with SessionCookieCrumbler {
 
   val serviceNameGovUk = " - Sign up for Making Tax Digital for Income Tax - GOV.UK"
+
+  override def beforeEach(): Unit = {
+    super.beforeEach()
+    disable(NewClaimEnrolmentContent)
+  }
 
   "GET /claim-enrolment/overview" should {
     "redirect the user to log in" when {
@@ -57,8 +63,25 @@ class AddMTDITOverviewControllerISpec extends ComponentSpecBase with SessionCook
 
         res must have(
           httpStatus(OK),
-          pageTitle(messages("mtdit-overview.heading", "business tax account") + serviceNameGovUk)
+          pageTitle(messages("mtdit-overview.legacy.heading", "business tax account") + serviceNameGovUk)
         )
+      }
+      "the new claim enrolment content switch is enabled" in {
+        enable(NewClaimEnrolmentContent)
+        try {
+          AuthStub.stubAuthSuccess()
+          SessionDataConnectorStub.stubSaveSessionData[ClaimEnrolmentOrigin](ITSASessionKeys.CLAIM_ENROLMENT_ORIGIN, ClaimEnrolmentBTA)(OK)
+          stubSaveJourneyState(ClaimEnrolment.key)(OK)
+
+          val res = IncomeTaxSubscriptionFrontend.addMTDITOverview(maybeOrigin = Some(ClaimEnrolmentBTA.key))
+
+          res must have(
+            httpStatus(OK),
+            pageTitle(messages("mtdit-overview.heading", "business tax account") + serviceNameGovUk)
+          )
+        } finally {
+          disable(NewClaimEnrolmentContent)
+        }
       }
       "a pta origin parameter is provided" in {
         AuthStub.stubAuthSuccess()
@@ -69,7 +92,7 @@ class AddMTDITOverviewControllerISpec extends ComponentSpecBase with SessionCook
 
         res must have(
           httpStatus(OK),
-          pageTitle(messages("mtdit-overview.heading", "personal tax account") + serviceNameGovUk)
+          pageTitle(messages("mtdit-overview.legacy.heading", "personal tax account") + serviceNameGovUk)
         )
       }
       "no origin parameter is provided and the claim enrolment origins feature switch is enabled" in {
@@ -81,7 +104,7 @@ class AddMTDITOverviewControllerISpec extends ComponentSpecBase with SessionCook
 
         res must have(
           httpStatus(OK),
-          pageTitle(messages("mtdit-overview.heading", "online services account") + serviceNameGovUk)
+          pageTitle(messages("mtdit-overview.legacy.heading", "online services account") + serviceNameGovUk)
         )
       }
     }

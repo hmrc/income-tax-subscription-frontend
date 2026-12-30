@@ -34,7 +34,8 @@ object FeatureSwitch {
     CompositeEnrolmentKey,
     DistributedKnownFactsPattern,
     SubmissionAuditUpdate,
-    DisplayName
+    DisplayName,
+    NewClaimEnrolmentContent
   )
 
   def apply(str: String): FeatureSwitch =
@@ -83,5 +84,10 @@ object FeatureSwitch {
   case object DisplayName  extends FeatureSwitch {
     override val name: String = s"$prefix.display-name"
     override val displayText: String = "DisplayName"
+  }
+
+  case object NewClaimEnrolmentContent extends FeatureSwitch {
+    override val name: String = s"$prefix.new-claim-enrolment-content"
+    override val displayText: String = "NewClaimEnrolmentContent"
   }
 }

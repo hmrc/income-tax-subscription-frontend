@@ -17,7 +17,7 @@
 package config.featureswitch
 
 import config.FrontendAppConfig
-import config.featureswitch.FeatureSwitch.{CompositeEnrolmentKey, DistributedKnownFactsPattern, TaxYear27To28Plus, ThrottlingFeature}
+import config.featureswitch.FeatureSwitch.{CompositeEnrolmentKey, DistributedKnownFactsPattern, NewClaimEnrolmentContent, TaxYear27To28Plus, ThrottlingFeature}
 import org.mockito.Mockito.{reset, when}
 import org.scalatest.BeforeAndAfterEach
 import org.scalatestplus.mockito.MockitoSugar.mock
@@ -168,6 +168,23 @@ class FeatureSwitchingSpec extends UnitTestTrait with BeforeAndAfterEach {
     "return false if DistributedKnownFactsPattern feature switch does not exist" in {
       when(mockConfig.getOptional[String]("feature-switch.distributed-known-facts-pattern")).thenReturn(None)
       featureSwitching.isEnabled(DistributedKnownFactsPattern) mustBe false
+    }
+  }
+
+  "NewClaimEnrolmentContent" should {
+    "return true if NewClaimEnrolmentContent feature switch is enabled in sys.props" in {
+      enable(NewClaimEnrolmentContent)
+      featureSwitching.isEnabled(NewClaimEnrolmentContent) mustBe true
+    }
+
+    "return false if NewClaimEnrolmentContent feature switch is disabled in sys.props" in {
+      disable(NewClaimEnrolmentContent)
+      featureSwitching.isEnabled(NewClaimEnrolmentContent) mustBe false
+    }
+
+    "return false if NewClaimEnrolmentContent feature switch does not exist" in {
+      when(mockConfig.getOptional[String]("feature-switch.new-claim-enrolment-content")).thenReturn(None)
+      featureSwitching.isEnabled(NewClaimEnrolmentContent) mustBe false
     }
   }
 }
