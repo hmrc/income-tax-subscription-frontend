@@ -16,13 +16,11 @@
 
 package services.mocks
 
-import config.MockConfig.hc
 import connectors.httpparser.DeleteSessionDataHttpParser.DeleteSessionDataResponse
 import connectors.httpparser.GetSessionDataHttpParser.GetSessionDataResponse
 import connectors.httpparser.SaveSessionDataHttpParser
-import connectors.httpparser.SaveSessionDataHttpParser.{SaveSessionDataResponse, SaveSessionDataSuccessResponse}
-import crypto.ComposeCryptoService
-import models.status.{GetITSAStatusModel, MandationStatusModel}
+import connectors.httpparser.SaveSessionDataHttpParser.{SaveSessionDataResponse, SaveSessionDataSuccessResponse, SaveSessionDateResponseMultiple}
+import models.status.MandationStatusModel
 import models.usermatching.UserDetailsModel
 import models.{EligibilityStatus, SessionData, YesNo}
 import org.mockito.ArgumentMatchers
@@ -80,11 +78,6 @@ trait MockSessionDataService extends MockitoSugar with BeforeAndAfterEach {
       .thenReturn(Future.successful(result))
   }
 
-  def mockSaveGetITSAStatus(getITSAStatus: GetITSAStatusModel)(result: SaveSessionDataResponse): Unit = {
-    when(mockSessionDataService.saveGetITSAStatus(ArgumentMatchers.eq(getITSAStatus))(ArgumentMatchers.any()))
-      .thenReturn(Future.successful(result))
-  }
-
   def mockDeleteSessionAll(result: DeleteSessionDataResponse): Unit = {
     when(mockSessionDataService.deleteSessionAll(ArgumentMatchers.any()))
       .thenReturn(Future.successful(result))
@@ -112,11 +105,6 @@ trait MockSessionDataService extends MockitoSugar with BeforeAndAfterEach {
 
   def mockSaveSoftwareStatus(softwareStatus: YesNo)(result: SaveSessionDataResponse): Unit = {
     when(mockSessionDataService.saveSoftwareStatus(ArgumentMatchers.eq(softwareStatus))(ArgumentMatchers.any()))
-      .thenReturn(Future.successful(result))
-  }
-
-  def mockSaveConsentStatus(consentStatus: YesNo)(result: SaveSessionDataResponse): Unit = {
-    when(mockSessionDataService.saveConsentStatus(ArgumentMatchers.eq(consentStatus))(ArgumentMatchers.any()))
       .thenReturn(Future.successful(result))
   }
 
@@ -172,6 +160,11 @@ trait MockSessionDataService extends MockitoSugar with BeforeAndAfterEach {
 
   def mockDeleteFailedClientMatching(result: DeleteSessionDataResponse): Unit = {
     when(mockSessionDataService.deleteFailedClientMatching(ArgumentMatchers.any()))
+      .thenReturn(Future.successful(result))
+  }
+
+  def mockSaveMultipleSessionItems(result: SaveSessionDateResponseMultiple): Unit = {
+    when(mockSessionDataService.saveMultipleSessionItems(any())(any[HeaderCarrier](), any[ExecutionContext]()))
       .thenReturn(Future.successful(result))
   }
 }
