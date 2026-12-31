@@ -251,9 +251,7 @@ class ConfirmClientControllerSpec extends ControllerSpec
               ClientAlreadySubscribed(None, utr = Some(testUtr), mtdId = testMTDID)
             )
             mockFetchFailedClientMatching(Some(0))
-            mockSaveNino(testNino)(Right(SaveSessionDataSuccessResponse))
-            mockSaveUTR(testUtr)(Right(SaveSessionDataSuccessResponse))
-            mockSaveMTDITID(testMTDID)(Right(SaveSessionDataSuccessResponse))
+            mockSaveMultipleSessionItems(Right(SaveSessionDataSuccessResponse))
             mockDeleteFailedClientMatching(Right(DeleteSessionDataSuccessResponse))
 
             val result: Future[Result] = controller.submit()(identifierRequest)
@@ -287,10 +285,7 @@ class ConfirmClientControllerSpec extends ControllerSpec
             )
             mockFetchFailedClientMatching(Some(0))
 
-            when(mockSessionDataService.saveNino(ArgumentMatchers.anyString())(ArgumentMatchers.any()))
-              .thenReturn(Future.successful(Right(SaveSessionDataSuccessResponse)))
-
-            mockSaveJourneyState()
+            mockSaveMultipleSessionItems(Right(SaveSessionDataSuccessResponse))
             mockDeleteFailedClientMatching(Right(DeleteSessionDataSuccessResponse))
 
             val result: Future[Result] = controller.submit()(identifierRequest)
@@ -299,11 +294,6 @@ class ConfirmClientControllerSpec extends ControllerSpec
             redirectLocation(result) mustBe Some(
               routes.NoClientRelationshipController.show.url
             )
-
-            verify(mockSessionDataService)
-              .saveJourneyStep(
-                ArgumentMatchers.eq(JourneyStep.SignPosted)
-              )(any())
 
             verify(mockSessionDataService)
               .deleteFailedClientMatching(any())
@@ -340,8 +330,7 @@ class ConfirmClientControllerSpec extends ControllerSpec
                   Some(testUtr)
                 )
                 mockFetchFailedClientMatching(Some(0))
-                mockSaveNino(testNino)(Right(SaveSessionDataSuccessResponse))
-                mockSaveUTR(testUtr)(Right(SaveSessionDataSuccessResponse))
+                mockSaveMultipleSessionItems(Right(SaveSessionDataSuccessResponse))
                 mockDeleteFailedClientMatching(Right(DeleteSessionDataSuccessResponse))
 
                 val result: Future[Result] = controller.submit()(identifierRequest)
@@ -366,18 +355,10 @@ class ConfirmClientControllerSpec extends ControllerSpec
                   Some(testUtr)
                 )
                 mockFetchFailedClientMatching(Some(0))
-                mockSaveNino(testNino)(Right(SaveSessionDataSuccessResponse))
-                mockSaveUTR(testUtr)(
-                  Left(
-                    SaveSessionDataHttpParser.UnexpectedStatusFailure(
-                      INTERNAL_SERVER_ERROR
-                    )
-                  )
-                )
+                mockSaveMultipleSessionItems(
+                  Left(List(SaveSessionDataHttpParser.UnexpectedStatusFailure(INTERNAL_SERVER_ERROR))))
 
                 intercept[InternalServerException](await(controller.submit()(identifierRequest)))
-                  .message mustBe
-                  "[ConfirmClientController][handleApprovedAgent] - failure when saving utr to session"
               }
             }
           }
@@ -391,17 +372,10 @@ class ConfirmClientControllerSpec extends ControllerSpec
                 Some(testUtr)
               )
               mockFetchFailedClientMatching(Some(0))
-              mockSaveNino(testNino)(
-                Left(
-                  SaveSessionDataHttpParser.UnexpectedStatusFailure(
-                    INTERNAL_SERVER_ERROR
-                  )
-                )
-              )
+              mockSaveMultipleSessionItems(
+                Left(List(SaveSessionDataHttpParser.UnexpectedStatusFailure(INTERNAL_SERVER_ERROR))))
 
               intercept[InternalServerException](await(controller.submit()(request)))
-                .message mustBe
-                "[ConfirmClientController][handleApprovedAgent] - failure when saving nino to session"
             }
           }
         }

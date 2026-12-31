@@ -22,6 +22,7 @@ import uk.gov.hmrc.http.{HttpReads, HttpResponse}
 object SaveSessionDataHttpParser {
 
   type SaveSessionDataResponse = Either[SaveSessionDataFailure, SaveSessionDataSuccess]
+  type SaveSessionDateResponseMultiple = Either[List[SaveSessionDataFailure], SaveSessionDataSuccess]
 
   implicit def saveSessionDataHttpReads: HttpReads[SaveSessionDataResponse] =
     (_: String, _: String, response: HttpResponse) => {

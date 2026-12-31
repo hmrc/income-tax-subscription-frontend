@@ -19,11 +19,11 @@ package services
 import common.Constants.ITSASessionKeys
 import connectors.SessionDataConnector
 import connectors.httpparser.DeleteSessionDataHttpParser.DeleteSessionDataResponse
-import connectors.httpparser.SaveSessionDataHttpParser.SaveSessionDataResponse
-import crypto.ComposeCryptoService
+import connectors.httpparser.SaveSessionDataHttpParser
+import connectors.httpparser.SaveSessionDataHttpParser.{SaveSessionDataResponse, SaveSessionDateResponseMultiple, SaveSessionDataFailure}
 import models.*
 import models.individual.claimenrolment.ClaimEnrolmentOrigin
-import models.status.{GetITSAStatusModel, MandationStatusModel}
+import models.status.MandationStatusModel
 import models.usermatching.UserDetailsModel
 import play.api.libs.json.*
 import uk.gov.hmrc.http.HeaderCarrier
@@ -64,10 +64,6 @@ class SessionDataService @Inject()(sessionDataConnector: SessionDataConnector,
     sessionDataConnector.saveSessionData(ITSASessionKeys.MANDATION_STATUS, Json.toJson(mandationStatus))
   }
 
-  def saveGetITSAStatus(getITSAStatus: GetITSAStatusModel)(implicit hc: HeaderCarrier): Future[SaveSessionDataResponse] = {
-    sessionDataConnector.saveSessionData(ITSASessionKeys.GET_ITSA_STATUS, Json.toJson(getITSAStatus))
-  }
-
   def saveSignedUpDate(date: LocalDate)(implicit hc: HeaderCarrier): Future[SaveSessionDataResponse] = {
     sessionDataConnector.saveSessionData(ITSASessionKeys.SIGNED_UP_DATE, Json.toJson(date))
   }
@@ -90,10 +86,6 @@ class SessionDataService @Inject()(sessionDataConnector: SessionDataConnector,
 
   def saveSoftwareStatus(softwareStatus: YesNo)(implicit hc: HeaderCarrier): Future[SaveSessionDataResponse] = {
     sessionDataConnector.saveSessionData(ITSASessionKeys.HAS_SOFTWARE, Json.toJson(softwareStatus))
-  }
-
-  def saveConsentStatus(consentStatus: YesNo)(implicit hc: HeaderCarrier): Future[SaveSessionDataResponse] = {
-    sessionDataConnector.saveSessionData(ITSASessionKeys.CAPTURE_CONSENT, Json.toJson(consentStatus))
   }
 
   def saveEmailPassed(emailPassed: Boolean)(implicit hc: HeaderCarrier): Future[SaveSessionDataResponse] = {
@@ -143,4 +135,53 @@ class SessionDataService @Inject()(sessionDataConnector: SessionDataConnector,
   def deleteFailedClientMatching(implicit hc: HeaderCarrier): Future[DeleteSessionDataResponse] = {
     sessionDataConnector.deleteSessionData(ITSASessionKeys.FailedClientMatching)
   }
+
+  private def saveMultipleHelper[A](inputParam: Option[A], saveMethod: A => Future[SaveSessionDataResponse])
+                                   (implicit hc: HeaderCarrier, ec: ExecutionContext): Future[Option[SaveSessionDataFailure]] = {
+    inputParam match {
+      case Some(value) => saveMethod(value).map(_.left.toOption)
+      case None => Future.successful(None)
+    }
+  }
+
+  def saveMultipleSessionItems(sessionItems: MultipleSessionItems)
+                              (implicit hc: HeaderCarrier, ec: ExecutionContext): Future[SaveSessionDateResponseMultiple] = {
+    for {
+      referenceError <- saveMultipleHelper(sessionItems.reference, saveReference)
+      throttleError <- saveMultipleHelper(sessionItems.throttle, saveThrottlePassed)
+      mandationStatusError <- saveMultipleHelper(sessionItems.mandationStatus, saveMandationStatus)
+      signedUpDateError <- saveMultipleHelper(sessionItems.signedUpDate, saveSignedUpDate)
+      eligibilityStatusError <- saveMultipleHelper(sessionItems.eligibilityStatus, saveEligibilityStatus)
+      ninoError <- saveMultipleHelper(sessionItems.nino, saveNino)
+      utrError <- saveMultipleHelper(sessionItems.utr, saveUTR)
+      mtditidError <- saveMultipleHelper(sessionItems.mtditid, saveMTDITID)
+      emailPassedError <- saveMultipleHelper(sessionItems.emailPassed, saveEmailPassed)
+      claimEnrolmentOriginError <- saveMultipleHelper(sessionItems.claimEnrolmentOrigin, saveClaimEnrolmentOrigin)
+      submissionStatusError <- saveMultipleHelper(sessionItems.submissionStatus, saveSubmissionStatus)
+      journeyStepError <- saveMultipleHelper(sessionItems.journeyStep, saveJourneyStep)
+      userDetailsError <- saveMultipleHelper(sessionItems.userDetails, saveUserDetails)
+      failedClientMatchingError <- saveMultipleHelper(sessionItems.failureCount, saveFailedClientMatching)
+    } yield {
+      val errorsList = List(referenceError, throttleError, mandationStatusError, signedUpDateError, eligibilityStatusError,
+        ninoError, utrError, mtditidError, emailPassedError, claimEnrolmentOriginError, submissionStatusError,
+        journeyStepError, userDetailsError, failedClientMatchingError).flatten
+      if (errorsList.isEmpty) then {
+        Right(SaveSessionDataHttpParser.SaveSessionDataSuccessResponse)
+      } else {
+        Left(errorsList)
+      }
+    }
+  }
 }
+
+case class MultipleSessionItems(reference: Option[String] = None, throttle: Option[Throttle] = None,
+                                mandationStatus: Option[MandationStatusModel] = None,
+                                signedUpDate: Option[LocalDate] = None,
+                                eligibilityStatus: Option[EligibilityStatus] = None, nino: Option[String] = None,
+                                utr: Option[String] = None, mtditid: Option[String] = None,
+                                softwareStatus: Option[YesNo] = None, emailPassed: Option[Boolean] = None,
+                                claimEnrolmentOrigin: Option[ClaimEnrolmentOrigin] = None,
+                                submissionStatus: Option[SubmissionStatus] = None,
+                                journeyStep: Option[JourneyStep] = None,
+                                userDetails: Option[UserDetailsModel] = None,
+                                failureCount: Option[Int] = None)

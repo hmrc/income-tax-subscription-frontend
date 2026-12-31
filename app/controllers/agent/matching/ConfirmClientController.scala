@@ -17,11 +17,9 @@
 package controllers.agent.matching
 
 import common.Constants.ITSASessionKeys
-import connectors.httpparser.SaveSessionDataHttpParser.{SaveSessionDataResponse, SaveSessionDataSuccessResponse}
 import controllers.SignUpBaseController
 import controllers.agent.actions.{ClientDetailsJourneyRefiner, IdentifierAction}
 import controllers.agent.resolvers.AlreadySignedUpResolver
-import crypto.ComposeCryptoService
 import models.Channel
 import models.agent.JourneyStep
 import models.audits.EligibilityAuditing.EligibilityAuditModel
@@ -175,31 +173,21 @@ class ConfirmClientController @Inject()(identify: IdentifierAction,
         eligibility = "ineligible",
         failureReason = Some("client-already-signed-up")
       ))
-      sessionDataService.saveNino(clientDetails.nino) flatMap {
+      sessionDataService.saveMultipleSessionItems(MultipleSessionItems(nino = Some(clientDetails.nino), utr = utr,
+        mtditid = Some(mtditid))) flatMap {
         case Right(_) =>
-          utr.fold[Future[SaveSessionDataResponse]](Future.successful(Right(SaveSessionDataSuccessResponse)))(sessionDataService.saveUTR) flatMap {
-            case Right(_) =>
-              sessionDataService.saveMTDITID(mtditid) flatMap {
-                case Right(_) =>
-                  resolver.resolve(
-                    sessionData = request.sessionData.copy(
-                      data = request.sessionData.data + (ITSASessionKeys.NINO -> Json.toJson(clientDetails.nino))),
-                    channel = reason
-                  ).flatMap { result =>
-                    sessionDataService.deleteFailedClientMatching().map {
-                      case Right(_) => result
-                      case Left(_) => throw new InternalServerException("handleClientAlreadySubscribed - failed ")
-                    }
-                  }
-
-                case Left(_) =>
-                  throw new InternalServerException("[ConfirmClientController][handleClientAlreadySubscribed] - failure when saving mtditid to session")
-              }
-            case Left(_) =>
-              throw new InternalServerException("[ConfirmClientController][handleClientAlreadySubscribed] - failure when saving utr to session")
+          resolver.resolve(
+            sessionData = request.sessionData.copy(
+              data = request.sessionData.data + (ITSASessionKeys.NINO -> Json.toJson(clientDetails.nino))),
+            channel = reason
+          ).flatMap { result =>
+            sessionDataService.deleteFailedClientMatching().map {
+              case Right(_) => result
+              case Left(_) => throw new InternalServerException("handleClientAlreadySubscribed - failed ")
+            }
           }
-        case Left(_) =>
-          throw new InternalServerException("[ConfirmClientController][handleClientAlreadySubscribed] - failure when saving nino to session")
+        case Left(error) =>
+          throw new InternalServerException(s"[ConfirmClientController][handleClientAlreadySubscribed] - failure when saving nino, utr and mtditid to session: $error")
       }
     }
   }
@@ -227,21 +215,16 @@ class ConfirmClientController @Inject()(identify: IdentifierAction,
         eligibility = "ineligible",
         failureReason = Some("no-agent-client-relationship")
       ))
-
-      sessionDataService.saveNino(nino) flatMap {
+      sessionDataService.saveMultipleSessionItems(MultipleSessionItems(nino = Some(nino),
+        journeyStep = Some(JourneyStep.SignPosted))) flatMap {
         case Right(_) =>
-          sessionDataService.saveJourneyStep(JourneyStep.SignPosted).flatMap {
-            case Right(_) =>
-              sessionDataService.deleteFailedClientMatching().map {
-                case Right(_) => Redirect(controllers.agent.matching.routes.NoClientRelationshipController.show)
+          sessionDataService.deleteFailedClientMatching().map {
+            case Right(_) => Redirect(controllers.agent.matching.routes.NoClientRelationshipController.show)
 
-                case Left(_) => throw new InternalServerException("[ConfirmClientController][handleUnapprovedAgent] - failure when deleting failed client matching from session")
-              }
-            case Left(_) =>
-              throw new InternalServerException("failure when saving journey step to session")
+            case Left(_) => throw new InternalServerException("[ConfirmClientController][handleUnapprovedAgent] - failure when deleting failed client matching from session")
           }
-        case Left(_) =>
-          throw new InternalServerException("[ConfirmClientController][handleUnapprovedAgent] - failure when saving nino to session")
+        case Left(error) =>
+          throw new InternalServerException(s"[ConfirmClientController][handleUnapprovedAgent] - failure when saving nino or journey step to session: $error")
       }
     }
   }
@@ -264,29 +247,24 @@ class ConfirmClientController @Inject()(identify: IdentifierAction,
         case Right(_) =>
           Redirect(controllers.agent.matching.routes.NoSAController.show)
         case Left(_) =>
-          throw new InternalServerException("[ConfirmClientController][handleApprovedAgentWithoutClientUTR] - failure when deleting  failed client matching from session")
+          throw new InternalServerException("[ConfirmClientController][handleApprovedAgentWithoutClientUTR] - failure when deleting failed client matching from session")
       }
     }
   }
 
-    private def handleApprovedAgent(nino: String, utr: String, clientDetails: UserDetailsModel)
-                                   (implicit request: IdentifierRequest[_]): Future[Result] = {
-      getCurrentFailureCount().flatMap { currentFailureCount =>
-        auditDetailsEntered(clientDetails, currentFailureCount, lockedOut = false)
-        sessionDataService.saveNino(nino).flatMap {
-          case Right(_) =>
-            sessionDataService.saveUTR(utr).flatMap {
-              case Right(_) =>
-                sessionDataService.deleteFailedClientMatching().map {
-                  case Right(_) => Redirect(routes.ConfirmedClientResolver.resolve)
-                  case Left(_) => throw new InternalServerException("[ConfirmClientController][handleApprovedAgentWithoutClientUTR] - failure when deleting  failed client matching from session")
-                }
-              case Left(_) =>
-                throw new InternalServerException("[ConfirmClientController][handleApprovedAgent] - failure when saving utr to session")
-            }
-          case Left(_) =>
-            throw new InternalServerException("[ConfirmClientController][handleApprovedAgent] - failure when saving nino to session")
-        }
+  private def handleApprovedAgent(nino: String, utr: String, clientDetails: UserDetailsModel)
+                                 (implicit request: IdentifierRequest[_]): Future[Result] = {
+    getCurrentFailureCount().flatMap { currentFailureCount =>
+      auditDetailsEntered(clientDetails, currentFailureCount, lockedOut = false)
+      sessionDataService.saveMultipleSessionItems(MultipleSessionItems(nino = Some(nino), utr = Some(utr))) flatMap {
+        case Right(_) =>
+          sessionDataService.deleteFailedClientMatching().map {
+            case Right(_) => Redirect(routes.ConfirmedClientResolver.resolve)
+            case Left(_) => throw new InternalServerException("[ConfirmClientController][handleApprovedAgentWithoutClientUTR] - failure when deleting failed client matching from session")
+          }
+        case Left(error) =>
+          throw new InternalServerException(s"[ConfirmClientController][handleApprovedAgent] - failure when saving nino or utr to session: $error")
       }
     }
   }
+}
